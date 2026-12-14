@@ -2491,15 +2491,9 @@ class WhatsAppServiceEngine extends BaseEngine implements WhatsAppServiceEngineI
         } else {
             $contact = $contactUid;
         }
-        // dummy query
-        $vendorContactsWithUnreadDetails = $this->contactRepository->getVendorContactsWithUnreadDetails('NOTHING', $assigned);
-        $this->hasMoreContacts = $vendorContactsWithUnreadDetails->hasMorePages();
-        if (!__isEmpty($contact)) {
-            $isContactInTheList = $vendorContactsWithUnreadDetails->where('_id', $contact->_id)->count();
-            if (!$isContactInTheList) {
-                $vendorContactsWithUnreadDetails = $vendorContactsWithUnreadDetails->toBase()->merge([$contact]);
-            }
-        }
+        // Only the requested contact belongs in this result. No other pages exist.
+        $this->hasMoreContacts = false;
+        $vendorContactsWithUnreadDetails = collect(__isEmpty($contact) ? [] : [$contact]);
         return $this->engineSuccessResponse([
             'contacts' => $vendorContactsWithUnreadDetails->keyBy('_uid')
         ]);

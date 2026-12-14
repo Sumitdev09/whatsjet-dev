@@ -2,7 +2,13 @@
 
 Independent development copy of the LivelyWorks WhatsJet release. The application runs on Laravel 12 and ships with compiled browser assets. Use requires a valid LivelyWorks license. Preserve the original copyright notices. Public access does not grant an additional software license.
 
-## Start here
+## Launch the original app with Supabase
+
+**[Start the guided setup](docs/LAUNCH.md)** · [Deploy to Render](https://render.com/deploy?repo=https://github.com/Sumitdev09/whatsjet-dev)
+
+Use a new Supabase project. Render runs PHP and sets up the database, keys, first administrator, background jobs and persistent storage on first startup. Render charges for this configuration. You can review the price before deploying. No Lovable rebuild, terminal or SQL editor is needed.
+
+## Other ways to work with the code
 
 - **Keep the Laravel application and use Supabase** — Follow [the PostgreSQL guide](docs/SUPABASE.md). For a private local preview open [Codespaces](https://codespaces.new/Sumitdev09/whatsjet-dev), run `bash bin/codespace`, then run `php artisan whatsjet:activate-admin` in another terminal. Open port 8088 at `/auth/login`. This preview uses a local database.
 - **Migrate into Lovable** — Download [the migration ZIP](https://raw.githubusercontent.com/Sumitdev09/whatsjet-dev/downloads/WhatsJet-Lovable.zip), read [the import guide](docs/LOVABLE.md), and use [the prompt](docs/LOVABLE-PROMPT.txt). Lovable rebuilds the application. Verify the result against the [acceptance plan](docs/migration/ACCEPTANCE.md).

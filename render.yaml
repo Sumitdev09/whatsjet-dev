@@ -1,0 +1,23 @@
+# Deploy only the development copy. Render asks for the four private values before creation.
+services:
+  - type: web
+    name: whatsjet
+    runtime: docker
+    plan: starter
+    branch: main
+    autoDeployTrigger: "off"
+    healthCheckPath: /up
+    dockerfilePath: ./Dockerfile
+    disk:
+      name: whatsjet-data
+      mountPath: /var/lib/whatsjet
+      sizeGB: 1
+    envVars:
+      - key: SUPABASE_SESSION_URI
+        sync: false
+      - key: SUPABASE_DB_PASSWORD
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
