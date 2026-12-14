@@ -362,7 +362,7 @@ class CampaignRepository extends BaseRepository implements CampaignRepositoryInt
                 ->orWhere('template_language', 'like', "%{$searchTerm}%")
                 ->orWhere('timezone', 'like', "%{$searchTerm}%");
         })
-            ->select('_id', '_uid', 'title', 'status', 'template_name', 'updated_at', 'created_at', 'whatsapp_templates__id', 'scheduled_at', 'users__id', 'vendors__id', 'template_language', 'timezone', DB::raw("JSON_UNQUOTE(JSON_EXTRACT(__data, '$.total_contacts')) as total_contacts"))
+            ->select('_id', '_uid', 'title', 'status', 'template_name', 'updated_at', 'created_at', 'whatsapp_templates__id', 'scheduled_at', 'users__id', 'vendors__id', 'template_language', 'timezone', '__data->total_contacts as total_contacts')
             ->orderByDesc('updated_at')
             ->paginate($paginateCount);
     }

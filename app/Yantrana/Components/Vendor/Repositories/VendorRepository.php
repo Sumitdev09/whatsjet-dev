@@ -87,7 +87,7 @@ class VendorRepository extends BaseRepository implements VendorRepositoryInterfa
                         'email',
                         'status as user_status',
                         'mobile_number',
-                        DB::raw("CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, '')) AS fullName"),
+                        DB::raw("CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, '')) AS " . DB::connection()->getQueryGrammar()->wrap('fullName')),
                     ],
                 ])
             )
@@ -140,7 +140,7 @@ class VendorRepository extends BaseRepository implements VendorRepositoryInterfa
                         'first_name',
                         'last_name',
                         'mobile_number',
-                        DB::raw('CONCAT(users.first_name, " ", users.last_name) AS FullName'),
+                        DB::raw("CONCAT(users.first_name, ' ', users.last_name) AS " . DB::connection()->getQueryGrammar()->wrap('FullName')),
                     ],
                 ])
             )
@@ -212,12 +212,11 @@ class VendorRepository extends BaseRepository implements VendorRepositoryInterfa
             ];
         });
 
-        $dataRecords = $this->primaryModel::select(
-            DB::raw("COUNT(*) AS vendors_count, DATE_FORMAT(created_at, '%c-%Y') month_year"),
-            DB::raw("DATE_FORMAT(created_at, '%Y') year"),
-            DB::raw('MONTH(created_at) month_number'),
-            // DB::raw("CONCAT(DATE_FORMAT(created_at, ' %b'), DATE_FORMAT(created_at, ' %Y')) as month_name")
-        )
+        $byMonth = DB::connection()->getDriverName() === 'pgsql'
+            ? "to_char(created_at, 'FMMM-YYYY') AS month_year, to_char(created_at, 'YYYY') AS year, EXTRACT(MONTH FROM created_at) AS month_number"
+            : "DATE_FORMAT(created_at, '%c-%Y') AS month_year, DATE_FORMAT(created_at, '%Y') AS year, MONTH(created_at) AS month_number";
+
+        $dataRecords = $this->primaryModel::selectRaw("COUNT(*) AS vendors_count, ".$byMonth)
             ->whereBetween('vendors.created_at', [
                 $startDate,
                 $endDate,

@@ -299,11 +299,14 @@ $currentAppTheme ='';
             });
         };
         // push notification
-        if (!Push.Permission.has()) {
-            Push.Permission.request();
+        if (window.Push && !Push.Permission.has()) {
+            // A dismissed or blocked notification prompt must not interrupt sign-in.
+            Promise.resolve(Push.Permission.request()).catch(() => {});
         }
-        // register service worker for push notifications
-        navigator.serviceWorker.register("{{ asset('dist/push-js/serviceWorker.min.js') }}");
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register("{{ asset('dist/push-js/serviceWorker.min.js') }}")
+                .catch(error => console.warn('Notification worker unavailable', error));
+        }
         // check if the window tab is active
         var isWindowTabActive = true;
         $(window).on("blur focus", function(e) {

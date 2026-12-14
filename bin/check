@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+composer check-platform-reqs
+php artisan route:list --json | php -r '
+$routes = json_decode(stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
+foreach (["/", "auth/login", "whatsapp-webhook/{vendorUid}", "api/{vendorUid}/contact/send-message"] as $path) {
+    if (!in_array($path, array_column($routes, "uri"), true)) {
+        fwrite(STDERR, "Missing route: $path\n"); exit(1);
+    }
+}
+echo count($routes)." registered routes\n";'
+php artisan schedule:list
+php vendor/bin/phpunit tests/Unit tests/Feature/ExampleTest.php

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# For a fresh local checkout only. Never read a live installation's .env file.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+if [[ -e .env ]] && ! grep -qx '# WhatsJet local sandbox' .env; then
+  echo 'Use a separate fresh checkout for this sandbox. Existing .env left untouched.' >&2
+  exit 1
+fi
+if [[ ! -s .env.docker-local ]]; then
+  password=$(openssl rand -hex 32)
+  (set -C; printf 'WHATSJET_DEV_PASSWORD=%s\n' "$password" > .env.docker-local)
+fi
+export DEV_UID="$(id -u)" DEV_GID="$(id -g)"
+unset WHATSJET_DEV_PASSWORD
+compose=(docker compose --env-file .env.docker-local)
+case "${1:-start}" in
+  start) "${compose[@]}" up --build -d --wait db
+         "${compose[@]}" up --build -d app
+         echo 'Check startup with bash bin/dev logs. After startup, run bash bin/dev admin.'
+         echo 'Open http://127.0.0.1:8088/auth/login' ;;
+  admin) "${compose[@]}" exec app php artisan whatsjet:activate-admin ;;
+  logs) "${compose[@]}" logs --tail=60 app ;;
+  stop) "${compose[@]}" stop ;;
+  check) "${compose[@]}" exec -T app bash bin/check ;;
+  config) "${compose[@]}" config --quiet ;;
+  *) echo 'Usage: bash bin/dev [start|logs|admin|check|stop|config]' >&2; exit 2 ;;
+esac

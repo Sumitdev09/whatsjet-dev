@@ -169,7 +169,9 @@ class ConfigurationController extends BaseController
     public function optimizeTable(BaseRequest $request)
     {
         try {
-            DB::statement('OPTIMIZE TABLE whatsapp_message_logs');
+            DB::statement(DB::connection()->getDriverName() === 'pgsql'
+                ? 'ANALYZE whatsapp_message_logs'
+                : 'OPTIMIZE TABLE whatsapp_message_logs');
 
             return $this->processResponse(21, [
                 21 => __tr('whatsapp_message_logs table optimized successfully')

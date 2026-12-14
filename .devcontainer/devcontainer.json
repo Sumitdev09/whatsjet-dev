@@ -1,0 +1,7 @@
+{
+  "name": "WhatsJet PHP 8.4",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "developer",
+  "forwardPorts": [8088],
+  "portsAttributes": { "8088": { "label": "WhatsJet development", "onAutoForward": "notify" } }
+}

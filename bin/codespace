@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Self-contained Linux development database. Nothing connects to hosted Supabase.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+export PATH="/usr/lib/postgresql/17/bin:$PATH"
+state=$PWD/.whatsjet-local
+if [[ -e .env ]] && ! grep -qx '# WhatsJet local PostgreSQL' .env; then
+  echo 'Use a fresh checkout. An existing environment will not be replaced.' >&2
+  exit 1
+fi
+if [[ -e .env.docker-local ]]; then
+  echo 'Use a separate checkout for Docker Compose.' >&2
+  exit 1
+fi
+mkdir -p "$state"
+chmod 700 "$state"
+export PGHOST="$state" PGDATABASE=postgres PGUSER=whatsjet_local PGPORT=5432
+unset PGSERVICE PGPASSWORD PGOPTIONS DATABASE_URL DB_URL DB_SOCKET
+if [[ ! -e $state/data/PG_VERSION ]]; then
+  initdb -U "$PGUSER" --no-locale --encoding=UTF8 --auth-host=reject --auth-local=trust -D "$state/data"
+fi
+if ! pg_ctl -D "$state/data" status >/dev/null; then
+  pg_ctl -D "$state/data" -o "-c listen_addresses='' -c unix_socket_directories='$state' -c port=5432" -l "$state/database.log" start
+fi
+if [[ $(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT to_regnamespace('whatsjet') IS NULL") == t ]]; then
+  psql -Xq -v ON_ERROR_STOP=1 -f database/postgresql.sql -c 'ALTER ROLE whatsjet_app LOGIN'
+fi
+if [[ ! -f .env ]]; then
+  key=$(openssl rand -base64 32)
+  (set -C; {
+    echo '# WhatsJet local PostgreSQL'
+    sed -e '/^DB_/d' -e "s|^APP_KEY=.*|APP_KEY=base64:$key|" -e 's/:8000/:8088/' .env.example
+    printf '\nDB_CONNECTION=pgsql\nDB_DATABASE=postgres\nDB_HOST="%s"\nDB_PORT=5432\nDB_USERNAME=whatsjet_app\nDB_SCHEMA=whatsjet\nDB_SSLMODE=disable\n' "$state"
+    if [[ -n ${CODESPACE_NAME:-} ]]; then echo FORCE_HTTPS=true; fi
+  } > .env)
+fi
+export DB_CONNECTION=pgsql DB_HOST=$state DB_PORT=5432 DB_DATABASE=postgres DB_USERNAME=whatsjet_app DB_SCHEMA=whatsjet DB_SSLMODE=disable
+bash bin/prepare
+echo "First setup: in another terminal run php artisan whatsjet:activate-admin"
+echo "Open port 8088, then /auth/login. Keep port forwarding private."
+exec php artisan serve --host=127.0.0.1 --port=8088 --tries=1 --no-reload

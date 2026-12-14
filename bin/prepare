@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Called in the local development container after database initialization.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+if [[ -e .env ]] && ! grep -Eq '^# WhatsJet local (sandbox|PostgreSQL)$' .env; then
+  echo 'Refusing to replace a pre-existing .env' >&2
+  exit 1
+fi
+if [[ ! -e .env ]]; then
+  key=$(openssl rand -base64 32)
+  (set -C; { echo '# WhatsJet local sandbox'; sed "s|^APP_KEY=.*|APP_KEY=base64:$key|" .env.example; } > .env)
+fi
+if [[ ! -e storage/whatsjet-form.key ]]; then
+  openssl genpkey -quiet -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out storage/whatsjet-form.key
+fi
+openssl pkey -in storage/whatsjet-form.key -check -noout
+composer install --no-interaction --prefer-dist --no-progress --no-scripts
+composer check-platform-reqs
+php artisan package:discover
+php artisan route:list --json >/dev/null

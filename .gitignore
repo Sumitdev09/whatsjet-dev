@@ -29,3 +29,7 @@ yarn-error.log
 *.log
 .DS_Store
 Thumbs.db
+
+# Unix socket, logs and disposable PostgreSQL cluster
+/.whatsjet-local/
+/WhatsJet-Lovable.zip

@@ -185,10 +185,10 @@ class ContactRepository extends BaseRepository implements ContactRepositoryInter
                         'last_msg.contacts__id'
                     )
                         ->when($filterData['whatsapp_service_window'] === 'active', function ($q) {
-                            $q->whereRaw("last_msg.last_messaged_at >= UTC_TIMESTAMP() - INTERVAL 24 HOUR");
+                            $q->where('last_msg.last_messaged_at', '>=', now('UTC')->subDay());
                         })
                         ->when($filterData['whatsapp_service_window'] === 'inactive', function ($q) {
-                            $q->whereRaw("last_msg.last_messaged_at < UTC_TIMESTAMP() - INTERVAL 24 HOUR");
+                            $q->where('last_msg.last_messaged_at', '<', now('UTC')->subDay());
                         });
                 }
                 // Check if filter by custom fields
@@ -512,7 +512,7 @@ class ContactRepository extends BaseRepository implements ContactRepositoryInter
             $like = '%' . $searchQuery . '%';
 
             $query->where(function ($q) use ($like) {
-                $q->where(DB::raw('CONCAT(first_name, " ", last_name)'), 'LIKE', $like)
+                $q->where(DB::raw("CONCAT(first_name, ' ', last_name)"), 'LIKE', $like)
                     ->orWhere('wa_id', 'LIKE', $like);
             });
         }
