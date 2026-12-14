@@ -1,0 +1,3 @@
+3176b6d8f90bfb424057421ff2d5d5fdd9c5b173563a47c5fde1695fa463dbdf  WhatsJet-Laravel.zip
+da48a683e79d3c7dcfd8d82548dce0e552ed36d5fa3c795dd2aaf6b096bba032  WhatsJet-Lovable.zip
+dfcb826020afdf699a81386fe456511e75f5159b408d5d31db6f588e1068eb13  LOVABLE-PROMPT.txt
