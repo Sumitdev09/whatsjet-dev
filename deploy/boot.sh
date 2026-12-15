@@ -7,7 +7,7 @@ if ! runuser -u www-data -- test -x "$data"; then
 fi
 install -d -o root -g www-data -m 0750 "$data/private"
 php deploy/setup.php
-unset SUPABASE_SESSION_URI SUPABASE_DB_PASSWORD ADMIN_EMAIL ADMIN_PASSWORD
+unset WHATSJET_DEPLOY_KEY SUPABASE_SESSION_URI SUPABASE_DB_PASSWORD ADMIN_EMAIL ADMIN_PASSWORD
 chgrp www-data "$data/private/runtime.env" "$data/private/whatsjet-form.key"
 chmod 0640 "$data/private/runtime.env" "$data/private/whatsjet-form.key"
 install -d -o www-data -g www-data -m 0755 "$data/media" "$data/locale" "$data/files"

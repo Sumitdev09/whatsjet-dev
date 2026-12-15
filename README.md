@@ -2,7 +2,11 @@
 
 Independent development copy of the LivelyWorks WhatsJet release. The application runs on Laravel 12 and ships with compiled browser assets. Use requires a valid LivelyWorks license. Preserve the original copyright notices. Public access does not grant an additional software license.
 
-## Launch the original app with Supabase
+## Free preview with Supabase
+
+[Preview on Render Free](docs/RENDER-FREE.md) using the Blueprint path `render-free.yaml`. This single web service sleeps when idle. Keep the generated deployment key safe. Local files are temporary.
+
+## Launch the original app with Supabase and a paid disk
 
 **[Start the guided setup](docs/LAUNCH.md)** · [Deploy to Render](https://render.com/deploy?repo=https://github.com/Sumitdev09/whatsjet-dev)
 

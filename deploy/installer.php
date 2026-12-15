@@ -43,7 +43,7 @@ function checkLogin(string $email, string $password): void
     }
 }
 
-function installSchema(PDO $db, string $rolePassword, string $email, string $adminPassword): void
+function installSchema(PDO $db, string $rolePassword, string $email, string $adminPassword, ?string $wrappedFormKey = null): void
 {
     checkLogin($email, $adminPassword);
     $sql = trim(file_get_contents(__DIR__.'/../database/postgresql.sql'));
@@ -67,6 +67,12 @@ function installSchema(PDO $db, string $rolePassword, string $email, string $adm
         $create->execute([$email, password_hash($adminPassword, PASSWORD_BCRYPT, ['cost' => 12])]);
         if ($create->rowCount() !== 1) {
             throw new RuntimeException('Unable to activate the initial administrator.');
+        }
+        if ($wrappedFormKey !== null) {
+            // The preview's state must commit with the schema, before role activation.
+            $db->exec(file_get_contents(__DIR__.'/preview.sql'));
+            $db->prepare('INSERT INTO whatsjet.render_keys (id, sealed_key) VALUES (1, ?)')
+                ->execute([$wrappedFormKey]);
         }
         $db->exec('RESET ROLE');
         $db->exec('ALTER ROLE whatsjet_app LOGIN PASSWORD '.$db->quote($rolePassword));
@@ -100,6 +106,11 @@ function provision(string $folder, string $appUrl, callable $connection): void
     umask(0077);
     if (!preg_match('~^https://[a-z0-9.-]+$~iD', $appUrl)) {
         throw new RuntimeException('Set APP_URL to the HTTPS origin of the application.');
+    }
+    if (getenv('WHATSJET_FREE_PREVIEW') === '1') {
+        require_once __DIR__.'/free.php';
+        provisionPreview($folder, $appUrl, $connection);
+        return;
     }
     $path = $folder.'/installation.json';
     $pending = $path.'.pending';
@@ -160,10 +171,15 @@ function provision(string $folder, string $appUrl, callable $connection): void
         throw new RuntimeException('Could not complete disk setup.');
     }
 
+    writeRuntime($folder, $appUrl, $settings);
+}
+
+function writeRuntime(string $folder, string $appUrl, array $settings, bool $preview = false): void
+{
     $env = [
         'APP_NAME' => 'WhatsJet', 'APP_ENV' => 'production', 'APP_DEBUG' => 'false',
         'APP_URL' => $appUrl, 'APP_KEY' => $settings['key'], 'FORCE_HTTPS' => 'true',
-        'SESSION_SECURE_COOKIE' => 'true', 'SESSION_DRIVER' => 'file', 'CACHE_STORE' => 'file',
+        'SESSION_SECURE_COOKIE' => 'true', 'SESSION_DRIVER' => $preview ? 'database' : 'file', 'CACHE_STORE' => 'file',
         'DB_CONNECTION' => 'pgsql', 'DB_HOST' => $settings['host'], 'DB_SCHEMA' => 'whatsjet',
         'DB_PORT' => '5432', 'DB_SSLMODE' => 'require', 'DB_DATABASE' => 'postgres',
         'DB_USERNAME' => 'whatsjet_app.'.$settings['ref'], 'DB_PASSWORD' => $settings['password'],
