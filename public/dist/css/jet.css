@@ -140,8 +140,9 @@ body .dropdown-menu .dropdown-item.active{background:var(--tint)!important}
   filter: blur(3px);
   animation: wj-flight-shadow 1.65s ease-in-out infinite;
 }
-.wj-flight::after {
-  inset: 0;
+.wj-flight::after { inset: 0; }
+/* Share the same plane with the localized DataTables status indicator. */
+.wj-flight::after, .dataTables_wrapper .dataTables_processing::before {
   background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%2377ed50'/%3E%3Cstop offset='.62' stop-color='%231db75e'/%3E%3Cstop offset='1' stop-color='%230c9c62'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='%230b543c' d='M29 37 71 8 34 60Z'/%3E%3Cpath fill='%23152839' d='M34 44 34 60 47 49Z'/%3E%3Cpath fill='url(%23a)' d='M6 33 70 7q3-1 2.5 2L59 57q-.5 2-2.5 1L34 44 64 14 29 37 6 35q-3-1 0-2Z'/%3E%3Cpath fill='%23ffffff' fill-opacity='.5' d='M6 33 70 7 15 32Z'/%3E%3C/svg%3E");
   animation: wj-fly 1.65s ease-in-out infinite;
 }
@@ -188,6 +189,7 @@ body .dropdown-menu .dropdown-item.active{background:var(--tint)!important}
   100% { transform: translateX(-100%) scaleX(.35); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .dataTables_wrapper .dataTables_processing::before,
   .wj-flight, .wj-flight::before, .wj-flight::after,
   .wj-flight > span, .wj-flight > span::before, .wj-flight > span::after { animation: none; }
   body #wjProcessing, .lw-spinner-box.wj-loading-inline { animation-duration: 0s !important; }

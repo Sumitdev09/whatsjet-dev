@@ -432,11 +432,58 @@ body.lw-authenticated-page .main-content .wj-records { border-radius: 21px; }
 body.lw-authenticated-page .wj-records > .card-body { padding: clamp(15px, 1.65vw, 26px); }
 .lw-authenticated-page .wj-records .dataTables_wrapper { margin: 0; padding: 0; }
 .lw-authenticated-page .wj-records .lw-datatable-fixed-height .dt-row {
+  --wj-rows-height: max(310px, 61vh);
   height: auto;
-  max-height: max(310px, 61vh);
+  max-height: var(--wj-rows-height);
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--wj-rim) transparent;
+}
+/* DataTables owns display and the live status text. Keep filters outside the blur. */
+body.lw-authenticated-page .main-content .dataTables_wrapper .dataTables_processing.card {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  align-content: center;
+  justify-content: center;
+  align-items: center;
+  border: none !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  color: var(--ink);
+  font: 610 14px/1.4 var(--wj-type);
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 76%, transparent) !important;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  animation: wj-appear .15s ease-out .18s backwards;
+}
+/* Stack the indicator over the visible rows, even halfway down a long table. */
+.lw-authenticated-page .wj-records .dt-row > div:has(> .dataTables_processing) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lw-authenticated-page .wj-records .dt-row > div:has(> .dataTables_processing) > :is(table, .dataTables_processing) {
+  grid-area: 1 / 1;
+}
+body.lw-authenticated-page .main-content .wj-records .dt-row > div:has(> table) > .dataTables_processing.card {
+  position: sticky;
+  max-height: var(--wj-rows-height);
+  align-self: start;
+  height: 100%;
+}
+.dataTables_wrapper .dataTables_processing::before {
+  content: "";
+  display: block;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 3px;
+}
+.dataTables_wrapper .dataTables_processing > div:last-child { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .lw-authenticated-page .dataTables_wrapper .dataTables_processing.card { animation-duration: 0s !important; }
 }
 .lw-authenticated-page .wj-records .dt-row:has(.dropdown-menu.show) { overflow: visible; max-height: none; }
 .lw-authenticated-page .wj-records .dataTables_wrapper > .row:first-child,
@@ -467,7 +514,7 @@ body.lw-authenticated-page .wj-records > .card-body { padding: clamp(15px, 1.65v
   max-width: 100%;
   min-height: 42px;
   margin: 0;
-  padding-inline: 40px 14px;
+  padding-inline: 40px 14px !important; /* Override the legacy .form-control left padding. */
   font: 450 14px/1.4 var(--wj-type);
   color: var(--ink);
   background: var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d7b8e' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7.25'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E") 14px center/17px no-repeat;
