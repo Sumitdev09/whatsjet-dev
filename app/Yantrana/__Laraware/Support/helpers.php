@@ -640,6 +640,11 @@ if (! function_exists('__yesset')) {
             'multiple_extensions' => false,
         ], $options);
 
+        static $assetHashes = null;
+        if ($assetHashes === null) {
+            $manifest = base_path('deploy/asset-hashes.php');
+            $assetHashes = is_file($manifest) ? require $manifest : [];
+        }
         $filesString = '';
         $files = [];
 
@@ -686,7 +691,7 @@ if (! function_exists('__yesset')) {
                 $fileExt = $fileinfo['extension'];
                 // generate url based on file name & path
                 // also append file hash to know the file has been changed.
-                $fileHash = sha1_file($getFileName, false);
+                $fileHash = $assetHashes[$getFileName] ?? sha1_file($getFileName, false);
                 $fileString = asset($getFileName) . '?sign=' . $fileHash;
             }
 

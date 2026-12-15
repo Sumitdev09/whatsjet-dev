@@ -49,11 +49,12 @@
         'static-assets/packages/fontawesome/css/all.css',
         'static-assets/packages/bootstrap-icons/font/bootstrap-icons.css',
     ]) !!}
+    <link rel="preload" href="{{ asset('static-assets/packages/fontawesome/webfonts/fa-solid-900.woff2') }}" as="font" type="font/woff2" crossorigin>
     <!-- Google fonts-->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link
         href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
-        rel="stylesheet">
+        rel="stylesheet" media="print" onload="this.media='all'">
     <!-- /Google fonts-->
 
     <!-- /App Theme Change -->
@@ -190,7 +191,7 @@
                     <!-- buttons -->
 
                     <!-- image -->
-                    <div class="mt-4"><img class="" src="{{ asset('imgs/outer-home/lw-masthead.png') }}"
+                    <div class="mt-4"><img fetchpriority="high" decoding="async" src="{{ asset('imgs/outer-home/lw-masthead.png') }}"
                             alt="lw-masthead" />
                     </div>
                     <!-- /image -->
@@ -257,7 +258,7 @@
                 </div>
                 <div class="col-sm-12 col-md-12 col-lg-6">
                     <!-- image -->
-                    <img class="img-fluid image-fluid" src="{{ asset('imgs/outer-home/why-choose.png') }}" />
+                    <img loading="lazy" decoding="async" width="861" height="868" class="img-fluid image-fluid" src="{{ asset('imgs/outer-home/why-choose.png') }}" />
                     <!-- image -->
                 </div>
             </div>
@@ -296,7 +297,7 @@
                 </div>
                 <div class="col-sm-12 col-md-12 col-lg-6">
                     <!-- image -->
-                    <img class="img-fluid my-4 image-fluid" src="{{ asset('imgs/outer-home/campaign-man.png') }}" />
+                    <img loading="lazy" decoding="async" width="516" height="489" class="img-fluid my-4 image-fluid" src="{{ asset('imgs/outer-home/campaign-man.png') }}" />
                     <!-- image -->
                 </div>
             </div>
@@ -306,7 +307,7 @@
             <div class="row align-items-center p-3 lw-flex-wrap">
                 <div class="col-sm-12 col-md-12 col-lg-6">
                     <!-- image -->
-                    <img class="img-fluid my-4 image-block"
+                    <img loading="lazy" decoding="async" width="1080" height="901" class="img-fluid my-4 image-block"
                         src="{{ asset('imgs/outer-home/app-color-system.png') }}" />
                     <!-- image -->
                 </div>
@@ -357,7 +358,7 @@
                 </div>
                 <div class="col-sm-12 col-md-12 col-lg-6">
                     <!-- image -->
-                    <img class="img-fluid my-4" src="{{ asset('imgs/outer-home/ai-bot-integration.png') }}" />
+                    <img loading="lazy" decoding="async" width="1080" height="984" class="img-fluid my-4" src="{{ asset('imgs/outer-home/ai-bot-integration.png') }}" />
                     <!-- image -->
                 </div>
             </div>
@@ -367,7 +368,7 @@
             <div class="row align-items-center p-3 lw-flex-wrap">
                 <div class="col-sm-12 col-md-12 col-lg-6">
                     <!-- image -->
-                    <img class="img-fluid my-4 image-block" src="{{ asset('imgs/outer-home/payment.png') }}" />
+                    <img loading="lazy" decoding="async" width="1080" height="795" class="img-fluid my-4 image-block" src="{{ asset('imgs/outer-home/payment.png') }}" />
                     <!-- image -->
                 </div>
                 <div class="col-sm-12 col-md-12 col-lg-6">
@@ -531,7 +532,7 @@
                 </div>
                 <div class="col-sm-12 col-md-12 col-lg-6">
                     <!-- image -->
-                    <img class="img-fluid my-4 lw-call-to-action-img"
+                    <img loading="lazy" decoding="async" width="1080" height="927" class="img-fluid my-4 lw-call-to-action-img"
                         src="{{ asset('imgs/outer-home/call-to-action-img.png') }}" />
                     <!-- image -->
                 </div>
@@ -559,7 +560,7 @@
                         </p>
                         <div class="d-flex justify-content-center">
                             <!-- image -->
-                            <img class="img-fluid" src="{{ asset('imgs/outer-home/aibot.png') }}" />
+                            <img loading="lazy" decoding="async" width="1006" height="923" class="img-fluid" src="{{ asset('imgs/outer-home/aibot.png') }}" />
                             <!-- /image -->
                         </div>
                     </div>
@@ -575,7 +576,7 @@
                         </p>
                         <div class="d-flex justify-content-center">
                             <!-- image -->
-                            <img class="img-fluid lw-ai-bot-img"
+                            <img loading="lazy" decoding="async" width="1080" height="869" class="img-fluid lw-ai-bot-img"
                                 src="{{ asset('imgs/outer-home/ai-timing.png') }}" />
                             <!-- /image -->
                         </div>
@@ -592,7 +593,7 @@
                         </p>
                         <div class="d-flex justify-content-center">
                             <!-- image -->
-                            <img class="img-fluid lw-ai-bot-img"
+                            <img loading="lazy" decoding="async" width="1080" height="938" class="img-fluid lw-ai-bot-img"
                                 src="{{ asset('imgs/outer-home/ai-general-setting.png') }}" />
                             <!-- /image -->
                         </div>

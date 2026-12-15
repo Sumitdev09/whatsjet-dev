@@ -3,6 +3,7 @@
 namespace App\Console;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 class Kernel extends ConsoleKernel
@@ -33,11 +34,18 @@ class Kernel extends ConsoleKernel
                 ;
             }
             // process campaign messages every five seconds if queue jobs for campaigns is disabled
-            $schedule->command('whatsapp:campaign:process')
+            $campaign = $schedule->command('whatsapp:campaign:process')
                 ->everyFiveSeconds()
                 ->name('process_messages_via_cron')
                 ->withoutOverlapping(2) // Prevent overlapping executions
             ;
+
+            // Reuse the scheduler's connection for idle checks. Retain initial
+            // setup, the five-second cadence and the normal isolated worker.
+            if (config('session.driver') === 'preview') {
+                $campaign->when(static fn () => !getAppSettings('cron_setup_using_artisan_at')
+                    || DB::table('whatsapp_message_queue')->where('status', 1)->exists());
+            }
         }
     }
 

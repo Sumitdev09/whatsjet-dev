@@ -23,6 +23,9 @@ ln -sfnT "$data/files" storage/app
 ln -sfnT "$data/media" public/media-storage
 ln -sfnT "$data/locale" locale
 runuser -u www-data -- php artisan package:discover --no-interaction
+if [[ "${WHATSJET_FREE_PREVIEW:-0}" == 1 ]]; then
+    runuser -u www-data -- php artisan route:cache --no-interaction
+fi
 # A stopped container can retain the previous web server PID across restarts.
 rm -f /run/apache2/apache2.pid
 exec /usr/bin/supervisord -c /srv/whatsjet/deploy/supervisor.conf
