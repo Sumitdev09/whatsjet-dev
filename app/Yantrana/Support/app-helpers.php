@@ -492,7 +492,9 @@ if (! function_exists('getAppSettings')) {
 
         $appSettings = [];
         $exceptItems = config('__settings.autoload_exceptions', []);
-        if (!empty($exceptItems) and $itemName and in_array($itemName, $exceptItems)) {
+        if (config('session.driver') === 'preview') {
+            $storeConfiguration = viaFlashCache('app_setting_all', static fn () => \App\Support\PreviewCache::settings());
+        } elseif (!empty($exceptItems) and $itemName and in_array($itemName, $exceptItems)) {
             $configurationSetting = \App\Yantrana\Components\Configuration\Models\ConfigurationModel::where('name', $itemName)->select('name', 'value', 'data_type')->first();
             if (!__isEmpty($configurationSetting)) {
                 $appSettings[$configurationSetting->name] = $configurationSetting->value;
@@ -1878,16 +1880,13 @@ if (! function_exists('getActivePages')) {
     function getActivePages()
     {
 
-        $pageRepo = new PageRepository();
-        return $pageRepo->fetchItAll([
-            'status' => 1,
-            'show_in_menu' => 1,
-        ], [
-            'title',
-            'status',
-            'slug',
-            '_uid'
-        ]);
+        $query = static fn () => (new PageRepository())->fetchItAll(
+            ['status' => 1, 'show_in_menu' => 1],
+            ['title', 'status', 'slug', '_uid']
+        );
+        return config('session.driver') === 'preview'
+            ? \App\Support\PreviewCache::remember('pages', $query)
+            : $query();
     }
 }
 

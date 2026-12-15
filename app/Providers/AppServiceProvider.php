@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Yantrana\Components\Vendor\Models\VendorModel;
+use App\Support\PreviewCache;
+use App\Support\PreviewSessionHandler;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
 
@@ -15,7 +17,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        if (config('session.driver') === 'preview') {
+            $this->app['session']->extend('preview', static fn ($app) => new PreviewSessionHandler($app));
+        }
     }
 
     /**
@@ -25,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        if (config('session.driver') === 'preview') {
+            PreviewCache::listen();
+        }
         if(config('__misc.force_https', false)) {
             \URL::forceScheme('https');
         }

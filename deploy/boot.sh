@@ -6,6 +6,9 @@ if ! runuser -u www-data -- test -x "$data"; then
     install -d -o root -g www-data -m 0750 "$data"
 fi
 install -d -o root -g www-data -m 0750 "$data/private"
+if [[ "${WHATSJET_FREE_PREVIEW:-0}" == 1 ]]; then
+    printf 'Define WHATSJET_PREVIEW\n' > /etc/apache2/conf-enabled/preview.conf
+fi
 php deploy/setup.php
 unset WHATSJET_DEPLOY_KEY SUPABASE_SESSION_URI SUPABASE_DB_PASSWORD ADMIN_EMAIL ADMIN_PASSWORD
 chgrp www-data "$data/private/runtime.env" "$data/private/whatsjet-form.key"

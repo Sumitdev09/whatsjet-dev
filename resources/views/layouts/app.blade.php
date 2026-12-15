@@ -52,7 +52,11 @@ $currentAppTheme ='';
         <!-- /App Theme Change -->
 
     {{-- custom app css --}}
-    <link href="{{ route('app.load_custom_style') }}" rel="stylesheet"  />
+    @if(config('session.driver') === 'preview')
+        <style>{!! str_ireplace('</style', '<\/style', view('custom-styles')->render()) !!}</style>
+    @else
+        <link href="{{ route('app.load_custom_style') }}" rel="stylesheet"  />
+    @endif
     @if(getAppSettings('page_head_code'))
     {!! getAppSettings('page_head_code') !!}
     @endif
@@ -243,7 +247,11 @@ $currentAppTheme ='';
     {!! __yesset('dist/js/bootstrap.js', true) !!}
     @endif
     @stack('vendorLibs')
-    <script src="{{ route('vendor.load_server_compiled_js') }}"></script>
+    @if(config('session.driver') === 'preview')
+        <script>{!! str_ireplace('</script', '<\/script', view('server-compiled-js')->render()) !!}</script>
+    @else
+        <script src="{{ route('vendor.load_server_compiled_js') }}"></script>
+    @endif
     @stack('footer')
     @stack('appScripts')
     <script>

@@ -179,7 +179,7 @@ function writeRuntime(string $folder, string $appUrl, array $settings, bool $pre
     $env = [
         'APP_NAME' => 'WhatsJet', 'APP_ENV' => 'production', 'APP_DEBUG' => 'false',
         'APP_URL' => $appUrl, 'APP_KEY' => $settings['key'], 'FORCE_HTTPS' => 'true',
-        'SESSION_SECURE_COOKIE' => 'true', 'SESSION_DRIVER' => $preview ? 'database' : 'file', 'CACHE_STORE' => 'file',
+        'SESSION_SECURE_COOKIE' => 'true', 'SESSION_DRIVER' => $preview ? 'preview' : 'file', 'CACHE_STORE' => 'file',
         'DB_CONNECTION' => 'pgsql', 'DB_HOST' => $settings['host'], 'DB_SCHEMA' => 'whatsjet',
         'DB_PORT' => '5432', 'DB_SSLMODE' => 'require', 'DB_DATABASE' => 'postgres',
         'DB_USERNAME' => 'whatsjet_app.'.$settings['ref'], 'DB_PASSWORD' => $settings['password'],

@@ -97,6 +97,11 @@ return [
             'prefix_indexes' => true,
             'search_path' => env('DB_SCHEMA', 'public'),
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // A single parameterized PostgreSQL round trip per query. Apache has
+            // a bounded pool of processes, each with its own connection.
+            'options' => env('WHATSJET_FREE_PREVIEW') && defined('PDO::PGSQL_ATTR_DISABLE_PREPARES')
+                ? [PDO::PGSQL_ATTR_DISABLE_PREPARES => true, PDO::ATTR_PERSISTENT => PHP_SAPI === 'apache2handler']
+                : [],
         ],
 
         'sqlsrv' => [

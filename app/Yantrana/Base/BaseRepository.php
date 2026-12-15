@@ -24,4 +24,9 @@ use App\Yantrana\__Laraware\Core\CoreRepository;
 
 abstract class BaseRepository extends CoreRepository
 {
+    /** Preserve the repository's normal scope and filters for batched totals. */
+    public function countSubquery(array $conditions = [])
+    {
+        return $this->configureFetchQuery($conditions)->selectRaw('count(*)');
+    }
 }

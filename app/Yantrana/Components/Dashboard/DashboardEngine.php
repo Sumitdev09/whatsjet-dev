@@ -27,6 +27,7 @@
 namespace App\Yantrana\Components\Dashboard;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use App\Yantrana\Base\BaseEngine;
 use App\Yantrana\Components\Vendor\VendorEngine;
 use App\Yantrana\Components\User\Repositories\UserRepository;
@@ -165,27 +166,33 @@ class DashboardEngine extends BaseEngine implements DashboardEngineInterface
         $this->vendorEngine = $vendorEngine;
     }
 
-    /**
-     * Prepare Vendor Dashboard Data
-     *
-     * @return array
-     */
+    /** Use a single round trip for live totals on the remote database. */
+    private function countTotals(array $counts): array
+    {
+        if (config('session.driver') !== 'preview') {
+            return array_map(static fn ($item) => $item[0]->countIt($item[1] ?? null), $counts);
+        }
+
+        $query = DB::query();
+        foreach ($counts as $alias => $item) {
+            $query->selectSub($item[0]->countSubquery($item[1] ?? []), $alias);
+        }
+        return array_map('intval', (array) $query->first());
+    }
+
     public function prepareDashboardData()
     {
         return [
             'vendorRegistrations' => $this->vendorRepository->vendorRegistrationsStats(),
             'newVendors' => $this->vendorRepository->newVendors(),
-            'totalVendors' => $this->vendorRepository->countIt(),
-            'totalContacts' => $this->contactRepository->countIt(),
-            'totalCampaigns' => $this->campaignRepository->countIt(),
-            'messagesInQueue' => $this->whatsAppMessageQueueRepository->countIt([
-                'status' => 1
-            ]),
-            'totalMessagesProcessed' => $this->whatsAppMessageLogRepository->countIt(),
-            'totalActiveVendors' => $this->vendorRepository->countIt([
-                'status' => 1,
-            ]),
-        ];
+        ] + $this->countTotals([
+            'totalVendors' => [$this->vendorRepository],
+            'totalContacts' => [$this->contactRepository],
+            'totalCampaigns' => [$this->campaignRepository],
+            'messagesInQueue' => [$this->whatsAppMessageQueueRepository, ['status' => 1]],
+            'totalMessagesProcessed' => [$this->whatsAppMessageLogRepository],
+            'totalActiveVendors' => [$this->vendorRepository, ['status' => 1]],
+        ]);
     }
 
     /**
@@ -209,25 +216,21 @@ class DashboardEngine extends BaseEngine implements DashboardEngineInterface
             'vendors__id' => $vendorId
         ];
         
-        return array_merge([
+        return [
             'firstOfMonth' => Carbon::now()->firstOfMonth(),
             'lastOfMonth' => Carbon::now()->lastOfMonth(),
             'vendorId' => $vendorId,
             'activeTeamMembers' => $this->userRepository->countVendorsActiveUsers($vendorWhereClause),
             'vendorUserData' => $this->userRepository->fetchIt($vendorWhereClause),
             'totalContacts' => $this->contactRepository->totalContactsCountForVendor($vendorId),
-            'totalGroups' => $this->contactGroupRepository->countIt($vendorWhereClause),
-            'totalCampaigns' => $this->campaignRepository->countIt($vendorWhereClause),
-            'totalTemplates' => $this->whatsAppTemplateRepository->countIt($vendorWhereClause),
             'totalBotReplies' => $this->botReplyRepository->fetchBotReplyCountForDashboard($vendorId),
-            'messagesInQueue' => $this->whatsAppMessageQueueRepository->countIt([
-                'status' => 1,
-                'vendors__id' => $vendorId
-            ]),
-            'totalMessagesProcessed' => $this->whatsAppMessageLogRepository->countIt(
-                array_merge($vendorWhereClause, ['is_system_message' => null])
-            ),
-            'vendorInfo' => $this->vendorEngine->getBasicSettings($vendorId)
+            'vendorInfo' => $this->vendorEngine->getBasicSettings($vendorId),
+        ] + $this->countTotals([
+            'totalGroups' => [$this->contactGroupRepository, $vendorWhereClause],
+            'totalCampaigns' => [$this->campaignRepository, $vendorWhereClause],
+            'totalTemplates' => [$this->whatsAppTemplateRepository, $vendorWhereClause],
+            'messagesInQueue' => [$this->whatsAppMessageQueueRepository, $vendorWhereClause + ['status' => 1]],
+            'totalMessagesProcessed' => [$this->whatsAppMessageLogRepository, $vendorWhereClause + ['is_system_message' => null]],
         ]);
     }
 
