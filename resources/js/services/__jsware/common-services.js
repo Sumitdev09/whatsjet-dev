@@ -482,7 +482,7 @@
             if ($thisForm.valid()) {
                 if ($thisForm.data('show-processing')) {
                     $thisForm.find('.lw-spinner-box').remove();
-                    var $spinnerBoxLoader = $('<div class="lw-spinner-box" style="display:none"><div class="text-center align-middle lw-spinner-box-inner"><div class="lds-ring"><div></div><div></div><div></div><div></div></div><div><div class="lw-spinner-box-text" x-cloak x-data={lwProgressText:"..."} x-text="lwProgressText"></div></div>');
+                    var $spinnerBoxLoader = $('<div class="lw-spinner-box" style="display:none" role="status" aria-label="Loading"><div class="lw-spinner-box-inner"><span class="wj-flight" aria-hidden="true"><span></span></span><div class="lw-spinner-box-text" x-cloak x-data="{lwProgressText:&quot;&quot;}" x-text="lwProgressText"></div></div></div>');
                     $thisForm.addClass('lw-form-in-process').prepend($spinnerBoxLoader);
                     _.defer(function () {
                         $spinnerBoxLoader.css({
@@ -501,7 +501,7 @@
 
                 __DataRequest.process($thisForm).then(function (responseData) {
                     if ($thisForm.data('show-processing')) {
-                        var responseJSONData = responseData.responseJSON;
+                        var responseJSONData = responseData.responseJSON || {};
                         // don't remove the disabled attribute and form in process class if response is for redirect
                         if ((responseJSONData.reaction == 21) || (responseJSONData.response_action && (responseJSONData.response_action.type == 'redirect'))) {
                         } else {

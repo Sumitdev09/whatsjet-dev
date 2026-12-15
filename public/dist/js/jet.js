@@ -120,3 +120,67 @@ document.querySelectorAll('.wj-reveal').forEach(toggle=>toggle.addEventListener(
 if (location.hash==='#addVendorModal' && document.querySelector('#addVendorModal')) {
   document.querySelector('[data-target="#addVendorModal"]')?.click();
 }
+
+// Decorate only rendered cells. Sorting, search and export still use the original data.
+(() => {
+  if (!document.body.classList.contains('lw-authenticated-page')) return;
+  const selector = '.wj-records table[lwdatatable]';
+  const fields = new Set(['status', 'user_status', 'stripe_status', 'formatted_status']);
+  function tone(value) {
+    switch (value.trim().toLowerCase()) {
+      case 'approved': case 'active': case 'sent': case 'successful':
+      case 'accepted': case 'received': case 'played':
+      case 'completed': case 'read': case 'delivered': case 'paid': return 'good';
+      case 'pending': case 'scheduled': case 'queued': case 'processing':
+      case 'in progress': case 'in review': case 'trialing': return 'pending';
+      case 'expired': case 'failed': case 'past due': case 'unpaid':
+      case 'blocked': case 'rejected': case 'suspended': return 'alert';
+      default: return 'quiet';
+    }
+  }
+  function markStatus(cell) {
+    if (!cell || !cell.textContent.trim()) return;
+    if (cell.firstElementChild) {
+      const span = cell.firstElementChild;
+      if (cell.childElementCount === 1 && span.tagName === 'SPAN' && !span.attributes.length && !span.childElementCount) {
+        span.className = 'wj-state wj-state-' + tone(span.textContent);
+      }
+      return;
+    }
+    const label = document.createElement('span');
+    label.className = 'wj-state wj-state-' + tone(cell.textContent);
+    label.textContent = cell.textContent.trim();
+    cell.replaceChildren(label);
+  }
+  function refresh(table) {
+    const panel = table.closest('.wj-records');
+    const search = panel.querySelector('.dataTables_filter input');
+    if (search && !search.placeholder && panel.dataset.wjSearch) {
+      search.placeholder = panel.dataset.wjSearch;
+      search.closest('label')?.classList.add('wj-search-field');
+    }
+    const columns = Array.from(table.tHead?.rows[0]?.cells || []);
+    const states = columns.filter(th => fields.has(th.dataset.name) || th.dataset.template === '#messageStatusColumnTemplate');
+    if (!states.length) return;
+    for (const row of table.tBodies[0]?.rows || []) {
+      if (row.classList.contains('child')) {
+        row.querySelectorAll('li[data-dt-column]').forEach(item => {
+          const column = columns[Number(item.dataset.dtColumn)];
+          if (states.includes(column)) markStatus(item.querySelector('.dtr-data'));
+        });
+      } else if (row.cells.length === columns.length) {
+        for (const th of states) markStatus(row.cells[th.cellIndex]);
+      }
+    }
+  }
+  function ready() {
+    document.querySelectorAll(selector).forEach(refresh);
+    if (window.jQuery) {
+      window.jQuery(document).on('draw.dt.wj init.dt.wj responsive-display.dt.wj', selector, function () {
+        refresh(this);
+      });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true });
+  else ready();
+})();

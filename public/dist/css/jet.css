@@ -69,3 +69,126 @@ body .dropdown-menu .dropdown-item.active{background:var(--tint)!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}body .wj-pill{transition:none}}
 .wj-public-nav .wj-doors{order:3}
 .wj-public-nav .wj-menu{order:2}
+
+/* Forms already wait 150ms before revealing their inline indicator.
+   Keep the inline version in dialogs and as a fallback for older engines. */
+.lw-form-in-process > .lw-spinner-box {
+  width: 68px;
+  padding: 6px;
+  justify-content: center;
+  background: transparent;
+  color: var(--ink);
+  pointer-events: none;
+  z-index: 5;
+}
+.lw-spinner-box .lw-spinner-box-inner, .lw-spinner-box.wj-loading-inline {
+  display: grid;
+  place-items: center;
+}
+.lw-spinner-box .lw-spinner-box-text:not(:empty) {
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 550 13px/1.4 var(--wj-type);
+}
+.lw-spinner-box.wj-loading-inline { padding-block: 16px; animation: wj-appear .16s .15s backwards; }
+#wjProcessing { display: none; }
+@supports selector(body:has(*)) {
+  /* Outside the form, so transformed or scrolling modals cannot clip the blur.
+     Both flags are required. The request flag clears even for network errors. */
+  body:has(> #wjProcessing) .lw-form-in-process > .lw-spinner-box { display: none !important; }
+  body:has(.lw-form-in-process.lw-form-processing > .lw-spinner-box) > #wjProcessing {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    isolation: isolate;
+    background: rgba(244,246,248,.77);
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(.8);
+    backdrop-filter: blur(10px) saturate(.8);
+    animation: wj-appear .16s ease-out .15s backwards;
+  }
+}
+.wj-flight-stage {
+  display: grid;
+  justify-items: center;
+  padding: 16px;
+  max-width: 100%;
+  color: var(--ink);
+  text-align: center;
+  font-family: var(--wj-type);
+}
+.wj-flight-stage strong { font-size: 20px; line-height: 1.35; font-weight: 680; letter-spacing: -.7px; }
+.wj-flight-note { color: var(--muted); font-size: 14px; line-height: 1.5; margin-top: 4px; }
+.wj-flight {
+  position: relative;
+  display: block;
+  width: 56px;
+  aspect-ratio: 1;
+  color: var(--ink);
+}
+.wj-flight-stage .wj-flight { width: 92px; margin-bottom: 12px; }
+.wj-flight::before, .wj-flight::after { content: ""; position: absolute; }
+.wj-flight::before {
+  inset: auto 18% 1%;
+  height: 6%;
+  background: #148f6133;
+  border-radius: 100%;
+  filter: blur(3px);
+  animation: wj-flight-shadow 1.65s ease-in-out infinite;
+}
+.wj-flight::after {
+  inset: 0;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%2377ed50'/%3E%3Cstop offset='.62' stop-color='%231db75e'/%3E%3Cstop offset='1' stop-color='%230c9c62'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='%230b543c' d='M29 37 71 8 34 60Z'/%3E%3Cpath fill='%23152839' d='M34 44 34 60 47 49Z'/%3E%3Cpath fill='url(%23a)' d='M6 33 70 7q3-1 2.5 2L59 57q-.5 2-2.5 1L34 44 64 14 29 37 6 35q-3-1 0-2Z'/%3E%3Cpath fill='%23ffffff' fill-opacity='.5' d='M6 33 70 7 15 32Z'/%3E%3C/svg%3E");
+  animation: wj-fly 1.65s ease-in-out infinite;
+}
+.wj-flight > span, .wj-flight > span::before, .wj-flight > span::after {
+  position: absolute;
+  width: 24%;
+  height: 2.2%;
+  border-radius: 4px;
+  background: currentColor;
+  transform-origin: right center;
+}
+.wj-flight > span {
+  top: 64%; left: 9%;
+  transform: rotate(-38deg);
+  animation: wj-stream .825s ease-in-out infinite;
+}
+.wj-flight > span::before, .wj-flight > span::after {
+  content: ""; right: -10%; width: 70%; height: 100%;
+  background: #1cbb70;
+  animation: wj-streak .825s ease-in-out infinite;
+}
+.wj-flight > span::before { bottom: 580%; animation-delay: -.28s; }
+.wj-flight > span::after { top: 630%; right: -30%; animation-delay: -.56s; }
+@keyframes wj-appear {
+  from { visibility: hidden; opacity: 0; }
+  to { visibility: visible; opacity: 1; }
+}
+@keyframes wj-fly {
+  0%, 100% { transform: translate(-2%,3%) rotate(-4deg); }
+  42% { transform: translate(4%,-6%) rotate(3deg); }
+  64% { transform: translate(2%,-4%) rotate(1deg); }
+}
+@keyframes wj-flight-shadow {
+  0%, 100% { opacity: .9; transform: scaleX(1); }
+  42% { opacity: .38; transform: scaleX(.62); }
+}
+@keyframes wj-stream {
+  0%, 100% { transform: rotate(-38deg) scaleX(.65); opacity: .65; }
+  50% { transform: rotate(-38deg) scaleX(1); opacity: .96; }
+}
+@keyframes wj-streak {
+  0% { transform: translateX(18%) scaleX(.15); opacity: 0; }
+  42% { transform: translateX(-8%) scaleX(1); opacity: 1; }
+  100% { transform: translateX(-100%) scaleX(.35); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wj-flight, .wj-flight::before, .wj-flight::after,
+  .wj-flight > span, .wj-flight > span::before, .wj-flight > span::after { animation: none; }
+  body #wjProcessing, .lw-spinner-box.wj-loading-inline { animation-duration: 0s !important; }
+}

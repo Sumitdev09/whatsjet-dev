@@ -397,7 +397,7 @@ $groupDescription = $groupUid ? $currentGroup->description : '';
             <div class="btn-group">
                 @if(hasVendorAccess('manage_contacts', 'delete_contacts') or hasVendorAccess('manage_contacts', 'add_edit_delete_archive_group') or hasVendorAccess('messaging'))
                     <button :class="!selectedContacts.length ? 'disabled' : ''"
-                        class="btn btn-danger mt-1 btn-sm dropdown-toggle" type="button" data-toggle="dropdown"
+                        class="btn btn-light mt-1 btn-sm dropdown-toggle" type="button" data-toggle="dropdown"
                         aria-expanded="false">
                         {{ __tr('Bulk Actions') }}
                     </button>
@@ -418,11 +418,11 @@ $groupDescription = $groupUid ? $currentGroup->description : '';
             </div>
             <!-- Delete All Contact Button -->
             @if(hasVendorAccess('manage_contacts', 'delete_contacts'))
-                <button class="btn btn-danger btn-sm my-2" @click.prevent="deleteAllContacts('<?= $groupUid ?>')">
+                <button class="btn btn-danger btn-sm my-2 wj-bulk-delete" @click.prevent="deleteAllContacts('<?= $groupUid ?>')">
                     @if($groupUid)
                         <i class="fa fa-user-times"></i> {!! __tr("Remove Group's All Contacts") !!}
                     @else
-                        <i class="fa fa-trash"></i> {{ __tr('Delete All Contact') }}
+                        <i class="fa fa-trash"></i> {{ __tr('Delete all contacts') }}
                     @endif
                 </button>
             @endif

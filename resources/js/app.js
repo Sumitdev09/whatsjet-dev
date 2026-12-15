@@ -27,7 +27,7 @@ window.appFuncs = {
         var $responseHolder = $($element.data('response-template')),
             $responseTemplate = $($element.data('response-template') + '-template');
         $responseHolder.html(
-            '<div class="lw-spinner-box"><div class="text-center align-middle"><div class="lds-ring"><div></div><div></div><div></div><div></div></div><div></div>'
+            '<div class="lw-spinner-box wj-loading-inline" role="status" aria-label="Loading"><span class="wj-flight" aria-hidden="true"><span></span></span></div>'
         );
     },
     resetForm: function (data, $element) {

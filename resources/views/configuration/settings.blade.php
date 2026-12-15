@@ -26,7 +26,7 @@
        <div class="row">
         <div class="col-lg-12">
             <!-- card start -->
-            <div class="card lw-scrollable-main-card">
+            <div class="card wj-settings-card">
                  <!-- card header -->
                 <!-- card body -->
                 <div class="card-body">
