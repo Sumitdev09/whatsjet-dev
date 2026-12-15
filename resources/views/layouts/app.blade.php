@@ -21,11 +21,11 @@ $currentAppTheme ='';
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title> {!! (isset($title) and $title) ? $title : __tr('Welcome') !!} - {{ getAppSettings('name') }}</title>
     <!-- Light Theme Favicon -->
-    <link href="{{getAppSettings('favicon_image_url') }}" rel="icon">
+    <link href="{{getAppSettings('favicon_image_url') == asset('imgs/favicon.png') ? asset('imgs/jet/mark.svg') : getAppSettings('favicon_image_url') }}" rel="icon">
     <!-- Fonts -->
     <link rel="preload" href="{{ asset('static-assets/packages/fontawesome/webfonts/fa-solid-900.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ __yesset('dist/css/interface-fonts.css') }}">
@@ -44,7 +44,7 @@ $currentAppTheme ='';
         @if($currentAppTheme=='dark' ) 
         <link rel="stylesheet" href="{{ __yesset('dist/css/dark-theme.css')}}">
         <!-- Dark Theme Favicon -->
-        <link href="{{getAppSettings('dark_theme_favicon_image_url') }}" rel="icon" media="(prefers-color-scheme: dark)">
+        <link href="{{getAppSettings('dark_theme_favicon_image_url') == asset('imgs/favicon.png') ? asset('imgs/jet/mark.svg') : getAppSettings('dark_theme_favicon_image_url') }}" rel="icon" media="(prefers-color-scheme: dark)">
         @elseif( $currentAppTheme=='system_default')
         <link rel="stylesheet" href="{{ __yesset('dist/css/dark-theme.css')}}"  media="(prefers-color-scheme: dark)">
         @endif
@@ -59,12 +59,16 @@ $currentAppTheme ='';
     @if(getAppSettings('page_head_code'))
     {!! getAppSettings('page_head_code') !!}
     @endif
+    <link rel="stylesheet" href="{{ __yesset('dist/css/jet.css') }}">
+    <link rel="stylesheet" href="{{ __yesset(isLoggedIn() ? 'dist/css/jet-work.css' : 'dist/css/jet-guest.css') }}">
+    <script defer src="{{ __yesset('dist/js/jet.js') }}"></script>
 </head>
 
 <body
-    class="p-0 @if(hasVendorAccess() or hasVendorUserAccess()) lw-minimized-menu @endif @if(isLoggedIn()) lw-authenticated-page @else lw-guest-page @endif {{ $class ?? '' }} lw-app-theme-{{ $currentAppTheme }}"
+    class="p-0 @if(isLoggedIn()) lw-authenticated-page @else lw-guest-page @endif {{ $class ?? '' }} lw-app-theme-{{ $currentAppTheme }}"
     x-cloak
     x-data="{disableSoundForMessageNotification:{{ getVendorSettings('is_disabled_message_sound_notification') ? 1 : 0 }},unreadMessagesCount:null}">
+    @include('jet.symbols')
     @auth()
     @include('layouts.navbars.sidebar')
     @endauth

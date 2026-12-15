@@ -2,18 +2,13 @@
 
 @section('content')
 @include('layouts.headers.guest')
-<div class="container lw-guest-page-container-block pb-2" id="pageTop">
+<div class="container lw-guest-page-container-block wj-registration pb-2" id="pageTop">
     <!-- Table -->
     <div class="row justify-content-center">
         <div class="col-lg-8">
             @if(getAppSettings('enable_vendor_registration'))
             <div class="card lw-form-card-box shadow border-0">
-                <h1 class="card-header text-center text-dark">
-                    <div class="my-3">
-                        <i class="fa fa-store fa-2x text-success"></i>
-                    </div>
-                    {{  __tr('Register as Vendor/Company') }}
-                </h1>
+                <h1 class="card-header">{{ __tr('Create your workspace') }}</h1>
                 <div class="card-body ">
                     @php
                     $formSignUpRoute = route('auth.register.process');
@@ -24,24 +19,23 @@
                     <x-lw.form :action="$formSignUpRoute" data-secured="true">
                         <!-- Vendor Name -->
                         <div class="form-group">
+                            <label for="wj_vendor_title">{{ __tr('Vendor/Company Name') }}</label>
                             <div class="input-group input-group-alternative mb-1">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fa fa-user-alt"></i></span>
                                 </div>
-                                <input class="form-control" placeholder="{{ __tr('Vendor/Company Name') }}" type="text"
+                                <input id="wj_vendor_title" class="form-control" placeholder="{{ __tr('Vendor/Company Name') }}" type="text"
                                     name="vendor_title" value="{{ old('vendor_title') }}" required autofocus>
                             </div>
                         </div>
-                        <div class="text-center text-white my-4">
-                            {{ __tr('Admin User Details') }}
-                        </div>
                         <!-- Username -->
                         <div class="form-group">
+                            <label for="wj_username">{{ __tr('Username') }}</label>
                             <div class="input-group input-group-alternative mb-1">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fa fa-id-card"></i></span>
                                 </div>
-                                <input class="form-control" placeholder="{{ __tr('Username') }}" type="text"
+                                <input id="wj_username" class="form-control" placeholder="{{ __tr('Username') }}" type="text"
                                     name="username" value="{{ old('username') }}" required autofocus>
                             </div>
                         </div>
@@ -49,11 +43,12 @@
                             <div class="col-md-6">
                                 <!-- First Name -->
                                 <div class="form-group">
-                                    <div class="input-group input-group-alternative mb-1">
+                                    <label for="wj_first_name">{{ __tr('First Name') }}</label>
+                            <div class="input-group input-group-alternative mb-1">
                                         <div class="input-group-prepend">
                                             <span class="input-group-text"><i class="fa fa-user"></i></span>
                                         </div>
-                                        <input class="form-control" placeholder="{{ __tr('First Name') }}" type="text"
+                                        <input id="wj_first_name" class="form-control" placeholder="{{ __tr('First Name') }}" type="text"
                                         name="first_name" value="{{ old('first_name') }}" required>
                                     </div>
                                 </div>
@@ -61,11 +56,12 @@
                             <div class="col-md-6">
                                  <!-- Last Name -->
                         <div class="form-group">
+                            <label for="wj_last_name">{{ __tr('Last Name') }}</label>
                             <div class="input-group input-group-alternative mb-1">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fa fa-user"></i></span>
                                 </div>
-                                <input class="form-control" placeholder="{{ __tr('Last Name') }}" type="text"
+                                <input id="wj_last_name" class="form-control" placeholder="{{ __tr('Last Name') }}" type="text"
                                     name="last_name" value="{{ old('last_name') }}" required>
                             </div>
                         </div>
@@ -73,11 +69,12 @@
                         </div>
                            <!-- mobile no -->
                            <div class="form-group">
+                            <label for="wj_mobile_number">{{ __tr('Mobile Number') }}</label>
                             <div class="input-group input-group-alternative mb-1">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fas fa-mobile-alt"></i></span>
                                 </div>
-                                <input class="form-control" placeholder="{{ __tr('Mobile Number') }}" type="text"
+                                <input id="wj_mobile_number" class="form-control" placeholder="{{ __tr('Mobile Number') }}" type="text"
                                     name="mobile_number" value="{{ old('mobile_number') }}" required autofocus>
                             </div>
                         </div>
@@ -86,32 +83,35 @@
                               <!-- /mobile no -->
                         <!-- Email address -->
                         <div class="form-group">
+                            <label for="wj_email">{{ __tr('Email') }}</label>
                             <div class="input-group input-group-alternative mb-1">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fa fa-at"></i></span>
                                 </div>
-                                <input class="form-control" placeholder="{{ __tr('Email') }}" type="email" name="email"
+                                <input id="wj_email" class="form-control" placeholder="{{ __tr('Email') }}" type="email" name="email"
                                     value="{{ old('email') }}" required>
                             </div>
                         </div>
                         <!-- Password -->
                         <div class="form-group">
+                            <label for="wj_password">{{ __tr('Password') }}</label>
                             <div class="input-group input-group-alternative mb-1">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fa fa-key"></i></span>
                                 </div>
-                                <input class="form-control" placeholder="{{ __tr('Password') }}" type="password"
+                                <input id="wj_password" class="form-control" placeholder="{{ __tr('Password') }}" type="password"
                                     name="password" required>
                             </div>
                         </div>
                         <!-- Confirm Password -->
                         <div class="form-group">
+                            <label for="wj_password_confirmation">{{ __tr('Confirm Password') }}</label>
                             <div class="input-group input-group-alternative mb-1">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fa fa-key"></i> <sup><i
                                                 class="fa fa-check"></i></sup></span>
                                 </div>
-                                <input class="form-control" placeholder="{{ __tr('Confirm Password') }}" type="password"
+                                <input id="wj_password_confirmation" class="form-control" placeholder="{{ __tr('Confirm Password') }}" type="password"
                                     name="password_confirmation" required>
                             </div>
                         </div>
@@ -168,10 +168,10 @@
                     @endif
                     <!-- social login links -->
                     <div class="mb-3 mt-5">
-                        {{ __tr('Already have an Account?') }}
+                        {{ __tr('Already have an account?') }}
                     </div>
                     <a href="{{ route('auth.login') }}" class="btn btn-lg btn-warning">
-                        {{ __tr('Click here to login') }}
+                        {{ __tr('Log in') }}
                     </a>
                 </div>
             </div>

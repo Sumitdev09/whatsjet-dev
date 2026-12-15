@@ -1,7 +1,7 @@
 @extends('layouts.app', ['title' => __tr('WhatsApp Chat')])
 @section('content')
 @include('users.partials.header', [
-// 'title' => __tr('WhatsApp Chat'),
+'title' => __tr('Messages'),
 'description' => '',
 // 'class' => 'col-lg-7'
 ])
@@ -16,7 +16,7 @@
             @if (!getVendorSettings('current_phone_number_number'))
             <div class="card-header">
             <div class="text-danger">
-                {{  __tr('Phone number does not configured yet.') }}
+                {{  __tr('Connect a WhatsApp number to start messaging.') }}
             </div>
             </div>
             @endif
@@ -26,7 +26,7 @@
                     <div class="col-sm-12 col-md-3 col-lg-3 col-xl-3 mb-4 lw-contact-list-block" x-show="isContactListOpened">
                         {{-- <h1>{{  __tr('WhatsApp Chat') }}</h1> --}}
                         {{-- <hr class="my-2"> --}}
-                        <h2 class="lw-contacts-header"> <span class="btn btn-light btn-sm float-right d-md-none" @click.prevent="isContactListOpened = false"><i class="fa fa-arrow-left"></i> {{  __tr('Back to Chat') }}</span> </h2>
+                        <h2 class="lw-contacts-header">{{ __tr('Inbox') }} <span x-show="contact" class="btn btn-light btn-sm float-right d-md-none" @click.prevent="isContactListOpened = false"><i class="fa fa-arrow-left"></i> {{  __tr('Back to Chat') }}</span> </h2>
                         <nav>
                             <div class="nav nav-tabs" id="nav-tab" role="tablist">
                             @if (isVendorAdmin(getVendorId()) or !hasVendorAccess('assigned_chats_only'))
@@ -104,16 +104,19 @@
                                 window.searchContacts();
                             });
                         })" class="custom-checkbox" id="lwShowUnreadOnlyContacts" type="checkbox" name="unread_only_contacts" id=""> <span x-show="!showUnreadContactsOnly">{{  __tr('Show all') }}</span><span x-show="showUnreadContactsOnly">{{  __tr('Show unread only') }}</span></label>
-                     <abbr class="float-right" title="{{  __tr('Once you get the response by the contact, they will be come in the chat list of this chat window, alternatively you can click on chat button of the contact list to chat with the contact.') }}">?</abbr>
+                     <abbr class="float-right" title="{{  __tr('Replies appear here. You can also open a conversation from Contacts.') }}">?</abbr>
                     </div>
                             <div class="form-group">
                                 <input x-model="search" x-on:keyup.debounce.500ms="function(value) {
                                     window.searchValue = this.search;
                                     window.searchContacts();
-                                }" x-ref="searchField" placeholder="{{ __tr('type to search') }}" type="search" class="form-control">
+                                }" x-ref="searchField" aria-label="{{ __tr('Search conversations') }}" placeholder="{{ __tr('Search conversations') }}" type="search" class="form-control">
                             </div>
 
-                            <div class="list-group lw-contact-list shadow-lg list-group-flush" >
+                            <div class="list-group lw-contact-list shadow-lg list-group-flush">
+                            <div class="wj-no-chats" x-show="!Object.keys(contacts || {}).length">
+                                <svg class="ji"><use href="#j-inbox"/></svg>{{ __tr('No conversations here yet') }}
+                            </div>
                             <template x-for="contactItem in filteredContacts">
                                 @if (($assigned ?? null))
                                 {{-- <template x-if="contactItem.assigned_users__id == '{{ getUserId() }}'"> --}}
@@ -132,7 +135,7 @@
                                         <div class="mt-2">
                                             <h3>
                                                 <span x-show="contactItem.full_name" x-text="contactItem.full_name"></span>
-                                                <span x-show="contactItem.full_name"> - </span>
+                                                <br x-show="contactItem.full_name">
                                                 @if(hasVendorAccess('hide_contact_phone_numbers'))
                                                     <span x-text="contactItem.wa_id"></span>
                                                 @else
@@ -141,13 +144,13 @@
                                             </h3>
                                         </div>
                                     </div>
-                                    <div class="mt-0 p-2" x-init="contactItem.label_string = ''; contactLabel = {}">
+                                    <div class="mt-0 p-2" x-show="contactItem.labels && Object.keys(contactItem.labels).length" x-init="contactItem.label_string = ''; contactLabel = {}">
                                     <template x-for="contactLabel in contactItem.labels">
                                         <span class="mr-2"><small  x-init="contactItem.label_string = contactItem.label_string + ' ' + contactLabel.title" class="mr-0" x-bind:title="contactLabel.title"><i x-bind:style="'color:'+contactLabel.bg_color+';'" class="fa fa-tag"></i></small> <small x-text="contactLabel.title"></small></span>
                                     </template>
                                 </div>
                                 <hr class="my-0">
-                                <div class="text-right w-100 mb-2 px-2 small">
+                                <div class="wj-contact-time small">
                                         <small class="text-muted lw-last-message-at small"
                                             x-text="contactItem.last_message?.formatted_message_ago_time"></small>
                                         <span x-show="contactItem.unread_messages_count"
@@ -166,9 +169,14 @@
                     </div>
                     </div>
                     </div>
-                    <div class="page col-sm-12 col-md-6 col-lg-6 col-xl-6 mb-4" :class="(!contact) ? 'lw-disabled-block-content' : ''" class="chat-container" x-cloak>
-                        {{-- <h2>{{ __tr('Chat') }}</h2> --}}
-                        <div class="marvel-device nexus5">
+                    <div class="page col-sm-12 col-md-6 col-lg-6 col-xl-6 mb-4" :class="{'wj-no-selection': !contact}" x-cloak>
+                        <div class="wj-inbox-empty" x-show="!contact">
+                            <svg class="ji"><use href="#j-messages-square"/></svg>
+                            <h2>{{ __tr('Select a conversation') }}</h2>
+                            <p>{{ __tr('Choose a contact to see your messages and reply.') }}</p>
+                            <button type="button" class="wj-pill wj-dark d-md-none" @click="isContactListOpened = true">{{ __tr('Open inbox') }}</button>
+                        </div>
+                        <div class="marvel-device nexus5" x-show="contact">
                             <div class="screen">
                                 <div class="screen-container">
                                     <div class="chat" id="lwChatWindowBox">
@@ -791,24 +799,30 @@
 (function($) {
     'use strict';
     window.isPageRefresh = false;
+    // An empty optional contact ID must not trigger a trailing-slash redirect behind a TLS proxy.
+    function inboxUrl(template, values) {
+        const url = new URL(__Utils.apiURL(template, values), location.href);
+        url.pathname = url.pathname.replace(/\/+$/, '');
+        return url.href;
+    }
     window.messagePaginatePage = 1;
     window.searchValue = '';
     window.showUnreadContactsOnly = 0;
     window.loadEarlierMessages = function(responseData, callbackParams) {
-        __DataRequest.get(__Utils.apiURL('{!! route('vendor.chat_message.contact.view', ['contactUid', 'way' => 'prepend', 'page', 'assigned' => ($assigned ?? '')]) !!}',{'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'page':'page='+ window.messagePaginatePage}),{}, function() {});
+        __DataRequest.get(inboxUrl('{!! route('vendor.chat_message.contact.view', ['contactUid', 'way' => 'prepend', 'page', 'assigned' => ($assigned ?? '')]) !!}',{'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'page':'page='+ window.messagePaginatePage}),{}, function() {});
         if(callbackParams) {
             appFuncs.modelSuccessCallback(responseData, callbackParams);
         }
     };
     window.onUpdateContactDetails = function(responseData, callbackParams) {
-        __DataRequest.get(__Utils.apiURL('{!! route('vendor.chat_message.contact.view', ['contactUid', 'current_page', 'assigned' => ($assigned ?? '')]) !!}',{'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'current_page':'current_page='+ window.messagePaginatePage}),{}, function() {});
+        __DataRequest.get(inboxUrl('{!! route('vendor.chat_message.contact.view', ['contactUid', 'current_page', 'assigned' => ($assigned ?? '')]) !!}',{'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'current_page':'current_page='+ window.messagePaginatePage}),{}, function() {});
         if(callbackParams) {
             appFuncs.modelSuccessCallback(responseData, callbackParams);
         }
     };
     window.contactsPaginatePage = 1;
     window.loadMoreContacts = function(responseData, callbackParams) {
-        __DataRequest.get(__Utils.apiURL("{!! route('vendor.contacts.data.read', ['contactUid', 'page' => '', 'way' => 'append', 'search' => '', 'unread_only' => '', 'assigned' => ($assigned ?? '')]) !!}", {'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'page':'page='+ window.contactsPaginatePage + '&', 'search':'search='+ window.searchValue + '&', 'unread_only':'unread_only='+ window.showUnreadContactsOnly + '&'}),{}, function() {});
+        __DataRequest.get(inboxUrl("{!! route('vendor.contacts.data.read', ['contactUid', 'page' => '', 'way' => 'append', 'search' => '', 'unread_only' => '', 'assigned' => ($assigned ?? '')]) !!}", {'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'page':'page='+ window.contactsPaginatePage + '&', 'search':'search='+ window.searchValue + '&', 'unread_only':'unread_only='+ window.showUnreadContactsOnly + '&'}),{}, function() {});
     };
     window.searchContacts = function(responseData, callbackParams) {
         // / Find all checked inputs and retrieve their values
@@ -818,10 +832,10 @@
         __DataRequest.updateModels({
             contactsPaginatePage: 1,
         });
-        __DataRequest.get(__Utils.apiURL("{!! route('vendor.contacts.data.read', ['contactUid', 'page' => '', 'way' => '', 'search' => '','selected_labels' => '', 'unread_only' => '', 'assigned' => ($assigned ?? '')]) !!}", {'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'page':'page='+ window.contactsPaginatePage + '&', 'search':'search='+ window.searchValue + '&','selected_labels':'selected_labels='+ selectedLabels + '&', 'unread_only':'unread_only='+ window.showUnreadContactsOnly + '&'}),{}, function() {});
+        __DataRequest.get(inboxUrl("{!! route('vendor.contacts.data.read', ['contactUid', 'page' => '', 'way' => '', 'search' => '','selected_labels' => '', 'unread_only' => '', 'assigned' => ($assigned ?? '')]) !!}", {'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'page':'page='+ window.contactsPaginatePage + '&', 'search':'search='+ window.searchValue + '&','selected_labels':'selected_labels='+ selectedLabels + '&', 'unread_only':'unread_only='+ window.showUnreadContactsOnly + '&'}),{}, function() {});
     };
     window.updateContactList = function(responseData, callbackParams) {
-        __DataRequest.get(__Utils.apiURL("{!! route('vendor.contacts.data.read', ['contactUid', 'page' => '', 'assigned' => ($assigned ?? '')]) !!}", {'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'page':'page='+ window.contactsPaginatePage + '&'}),{}, function() {});
+        __DataRequest.get(inboxUrl("{!! route('vendor.contacts.data.read', ['contactUid', 'page' => '', 'assigned' => ($assigned ?? '')]) !!}", {'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'page':'page='+ window.contactsPaginatePage + '&'}),{}, function() {});
     };
     window.updateContactInfo = function(responseData) {
         $('#lwCurrentlyAssignedUserUid')[0].selectize.setValue(responseData.data.currentlyAssignedUserUid);

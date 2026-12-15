@@ -72,7 +72,7 @@ return [
                 'key' => 'name',
                 'data_type' => 1,    // string,
                 'placeholder' => 'Your Website Name',
-                'default' => 'Your Company Name',
+                'default' => 'WhatsJet',
                 /* 'validation_rules'   => [
                     'min:0'
                 ] */

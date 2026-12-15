@@ -14,47 +14,7 @@ $currentAppTheme=getUserAppTheme();
                 <span class="navbar-toggler-icon"></span><span class="fa fa-bars d-none"></span>
             </button>
             <!-- Brand -->
-            <a class="navbar-brand pt-0 d-none d-sm-inline" href="{{ url('/') }}">
-                <!-- App Theme Change -->
-                @if( $currentAppTheme=='dark')
-                <!-- dark theme -->
-                <img src="{{ getAppSettings('dark_theme_logo_image_url') }}"
-                    class="navbar-brand-img lw-sidebar-logo-normal dark-theme-logo text-dark" alt="{{ getAppSettings('name') }}">
-                <img src="{{ getAppSettings('dark_theme_small_logo_image_url') }}"
-                    class="navbar-brand-img lw-sidebar-logo-small dark-theme-small-logo text-dark"
-                    alt="{{ getAppSettings('name') }}">
-                <!-- /dark theme -->
-                @elseif($currentAppTheme=='system_default')
-                <!-- dark theme -->
-                <img src="{{ getAppSettings('dark_theme_logo_image_url') }}"
-                    class="navbar-brand-img lw-sidebar-logo-normal dark-theme-logo system-theme-dark-logo text-dark"
-                    alt="{{ getAppSettings('name') }}" media="(prefers-color-scheme: dark)">
-                <img src="{{ getAppSettings('dark_theme_small_logo_image_url') }}"
-                    class="navbar-brand-img lw-sidebar-logo-small dark-theme-small-logo system-theme-dark-small-logo text-dark"
-                    alt="{{ getAppSettings('name') }}">
-                <!-- /dark theme -->
-                <!-- light theme -->
-                <img src="{{ getAppSettings('logo_image_url') }}"
-                    class="navbar-brand-img lw-sidebar-logo-normal light-theme-logo system-theme-light-logo"
-                    alt="{{ getAppSettings('name') }}">
-                <img src="{{ getAppSettings('small_logo_image_url') }}"
-                    class="navbar-brand-img lw-sidebar-logo-small light-theme-small-logo system-theme-light-small-logo text-dark"
-                    alt="{{ getAppSettings('name') }}">
-
-                @else
-                <!-- light theme -->
-                <img src="{{ getAppSettings('logo_image_url') }}"
-                    class="navbar-brand-img lw-sidebar-logo-normal light-theme-logo" alt="{{ getAppSettings('name') }}">
-                <img src="{{ getAppSettings('small_logo_image_url') }}"
-                    class="navbar-brand-img lw-sidebar-logo-small light-theme-small-logo text-dark"
-                    alt="{{ getAppSettings('name') }}">
-                <!-- /light theme -->
-
-                @endif
-                <!-- /App Theme Change -->
-
-
-            </a>
+            <a class="navbar-brand wj-side-brand" href="{{ url('/') }}">@include('jet.brand')</a>
         </span>
         <!-- User -->
         <ul class="nav align-items-center d-md-none">
@@ -113,38 +73,7 @@ $currentAppTheme=getUserAppTheme();
             <div class="navbar-collapse-header d-md-none">
                 <div class="row">
                     <div class="col-6 collapse-brand">
-                        <a href="{{ url('/') }}">
-
-                            <!-- App Theme Change -->
-                            @if( $currentAppTheme=='dark')
-
-                            <!-- dark theme logo  -->
-                            <img src="{{ getAppSettings('dark_theme_logo_image_url') }}" class="dark-theme-logo "
-                                alt="{{ getAppSettings('name') }}">
-
-                            <!-- /dark theme -->
-                            @elseif($currentAppTheme=='system_default')
-
-                            <!-- dark theme logo  -->
-                            <img src="{{ getAppSettings('dark_theme_logo_image_url') }}"
-                                class="dark-theme-logo system-theme-dark-logo" alt="{{ getAppSettings('name') }}">
-                            <!-- light theme logo  -->
-                            <img src="{{ getAppSettings('logo_image_url') }}"
-                                class="light-theme-logo system-theme-light-logo" alt="{{ getAppSettings('name') }}">
-
-
-                            @else
-
-                            <!-- light theme logo  -->
-                            <img src="{{ getAppSettings('logo_image_url') }}" class="light-theme-logo "
-                                alt="{{ getAppSettings('name') }}">
-                            <!-- /light theme -->
-
-                            @endif
-                            <!-- /App Theme Change -->
-
-
-                        </a>
+                        <a href="{{ url('/') }}">@include('jet.brand')</a>
                     </div>
                     <div class="col-6 collapse-close">
                         <button type="button" class="navbar-toggler" data-toggle="collapse"
@@ -161,22 +90,22 @@ $currentAppTheme=getUserAppTheme();
                 @if (hasCentralAccess())
                 <li class="nav-item">
                     <a class="nav-link {{ markAsActiveLink('central.console') }}" href="{{ route('central.console') }}">
-                        <i class="fa fa-tachometer-alt"></i> {{ __tr('Dashboard') }}
+                        <svg class="ji" aria-hidden="true"><use href="#j-layout-dashboard"/></svg> {{ __tr('Dashboard') }}
                     </a>
                 </li>
 
                 <li class="nav-item {{ markAsActiveLink('central.vendors') }}">
                     <a class="nav-link" href="{{ route('central.vendors') }}">
-                        <i class="fa fa-store"></i> {{ __tr('Vendors') }}
+                        <svg class="ji" aria-hidden="true"><use href="#j-store"/></svg> {{ __tr('Vendors') }}
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="#lwSubscriptionSubMenu" data-toggle="collapse" role="button"
-                        aria-expanded="true" aria-controls="lwSubscriptionSubMenu">
-                        <i class="fa fa-user-tag text-dark"></i>
+                        aria-expanded="false" aria-controls="lwSubscriptionSubMenu">
+                        <svg class="ji" aria-hidden="true"><use href="#j-credit-card"/></svg>
                         <span class="nav-link-text">{{ __tr('Subscriptions') }}</span>
                     </a>
-                    <div class="collapse show lw-expandable-nav" id="lwSubscriptionSubMenu">
+                    <div class="collapse lw-expandable-nav" id="lwSubscriptionSubMenu">
                         <ul class="nav nav-sm flex-column">
                             <li class="nav-item {{ markAsActiveLink('central.subscriptions') }}">
                                 <a class="nav-link" href="{{ route('central.subscriptions') }}">
@@ -188,7 +117,7 @@ $currentAppTheme=getUserAppTheme();
                                 class="nav-item {{ markAsActiveLink('central.subscription.manual_subscription.read.list_view') }}">
                                 <a class="nav-link"
                                     href="{{ route('central.subscription.manual_subscription.read.list_view') }}">
-                                    <i class="fa fa-user-tag"></i> {{ __tr('Manual/Prepaid') }}
+                                    <svg class="ji" aria-hidden="true"><use href="#j-credit-card"/></svg> {{ __tr('Manual/Prepaid') }}
                                     @if(getPendingSubscriptionCount())<span class="badge badge-danger ml-2">{{
                                         getPendingSubscriptionCount() }}</span> @endif
                                 </a>
@@ -200,28 +129,28 @@ $currentAppTheme=getUserAppTheme();
                 <li class="nav-item">
                     <a class="nav-link {{ markAsActiveLink('media.files.read_view') }}"
                         href="{{ route('media.files.read_view') }}">
-                        <i class="fas fa-photo-video"></i> {!! __tr('Local Files & Media') !!}
+                        <svg class="ji" aria-hidden="true"><use href="#j-folder-closed"/></svg> {!! __tr('Media library') !!}
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ markAsActiveLink('manage.translations.languages') }}"
                         href="{{ route('manage.translations.languages') }}">
-                        <i class="fa fa-language"></i> {{ __tr('Translations') }}
+                        <svg class="ji" aria-hidden="true"><use href="#j-languages"/></svg> {{ __tr('Translations') }}
                     </a>
                 </li>
                 <li class="nav-item ">
                     <a class="nav-link {{ markAsActiveLink('page.list') }}" href="{{ route('page.list') }}">
-                        <i class="fas fa-file"></i> {{ __tr('Pages') }}
+                        <svg class="ji" aria-hidden="true"><use href="#j-file-text"/></svg> {{ __tr('Pages') }}
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="#configurationMenu" data-toggle="collapse" role="button"
-                        aria-expanded="true" aria-controls="configurationMenu">
-                        <i class="fa fa-cogs text-dark"></i>
+                        aria-expanded="false" aria-controls="configurationMenu">
+                        <svg class="ji" aria-hidden="true"><use href="#j-settings"/></svg>
                         <span class="nav-link-text">{{ __tr('Configurations') }}</span>
                     </a>
 
-                    <div class="collapse show lw-expandable-nav" id="configurationMenu">
+                    <div class="collapse lw-expandable-nav" id="configurationMenu">
                         <ul class="nav nav-sm flex-column">
                             <li class="nav-item">
                                 <a class="nav-link {{ request('pageType') == 'general' ? 'active' : '' }}"
@@ -316,13 +245,13 @@ $currentAppTheme=getUserAppTheme();
                 @if (hasVendorAccess() or hasVendorUserAccess())
                 <li class="nav-item">
                     <a class="nav-link {{ markAsActiveLink('vendor.console') }}" href="{{ route('vendor.console') }}">
-                        <i class="fa fa-tachometer-alt"></i>
+                        <svg class="ji" aria-hidden="true"><use href="#j-layout-dashboard"/></svg>
                         {{ __tr('Dashboard') }}
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="#" data-toggle="modal" data-target="#lwScanMeDialog">
-                        <i class="fa fa-qrcode text-dark"></i>
+                        <svg class="ji" aria-hidden="true"><use href="#j-qr-code"/></svg>
                         {{ __tr('QR Code') }}
                     </a>
                 </li>
@@ -331,7 +260,7 @@ $currentAppTheme=getUserAppTheme();
                     <a class="nav-link {{ markAsActiveLink('vendor.chat_message.contact.view') }}"
                         href="{{ route('vendor.chat_message.contact.view') }}">
                         <span x-cloak x-show="unreadMessagesCount" class="badge badge-success rounded-pill ml--2"
-                            x-text="unreadMessagesCount"></span><i class="fa fa-comments mr-2"></i> <span
+                            x-text="unreadMessagesCount"></span><svg class="ji" aria-hidden="true"><use href="#j-messages-square"/></svg> <span
                             class="ml--2">{{ __tr('WhatsApp Chat') }}</span>
                     </a>
                 </li>
@@ -340,7 +269,7 @@ $currentAppTheme=getUserAppTheme();
                 <li class="nav-item">
                     <a class="nav-link {{ markAsActiveLink('vendor.campaign.read.list_view') }}"
                         href="{{ route('vendor.campaign.read.list_view') }}">
-                        <i class="fa fa-bullhorn"></i>
+                        <svg class="ji" aria-hidden="true"><use href="#j-megaphone"/></svg>
                         {{ __tr('Campaigns') }}
                     </a>
                 </li>
@@ -349,7 +278,7 @@ $currentAppTheme=getUserAppTheme();
                 <li class="nav-item">
                     <a class="nav-link" href="#vendorContactSubmenuNav" data-toggle="collapse" role="button"
                         aria-expanded="false" aria-controls="vendorContactSubmenuNav">
-                        <i class="fa fa-users text-dark"></i>
+                        <svg class="ji" aria-hidden="true"><use href="#j-users"/></svg>
                         <span class="">{{ __tr('Contacts') }}</span>
                     </a>
                     <div class="collapse lw-expandable-nav" id="vendorContactSubmenuNav">
@@ -387,7 +316,7 @@ $currentAppTheme=getUserAppTheme();
                 <li class="nav-item">
                     <a class="nav-link {{ markAsActiveLink('vendor.whatsapp_service.templates.read.list_view') }}"
                         href="{{ route('vendor.whatsapp_service.templates.read.list_view') }}">
-                        <i class="fa fa-layer-group"></i>
+                        <svg class="ji" aria-hidden="true"><use href="#j-layers"/></svg>
                         {{ __tr('Templates') }}
                     </a>
                 </li>
@@ -396,7 +325,7 @@ $currentAppTheme=getUserAppTheme();
                 <li class="nav-item">
                     <a class="nav-link" href="#vendorAutomationSubmenuNav" data-toggle="collapse" role="button"
                         aria-expanded="false" aria-controls="vendorAutomationSubmenuNav">
-                        <i class="fa fa-robot text-dark"></i>
+                        <svg class="ji" aria-hidden="true"><use href="#j-bot"/></svg>
                         <span class="">{{ __tr('Automation') }}</span>
                     </a>
                     <div class="collapse lw-expandable-nav" id="vendorAutomationSubmenuNav">
@@ -404,7 +333,7 @@ $currentAppTheme=getUserAppTheme();
                             <li class="nav-item">
                                 <a class="nav-link {{ markAsActiveLink('vendor.bot_reply.read.list_view') }}"
                                     href="{{ route('vendor.bot_reply.read.list_view') }}">
-                                    <i class="fa fa-robot"></i>
+                                    <svg class="ji" aria-hidden="true"><use href="#j-bot"/></svg>
                                     {{ __tr('Bots') }}
                                 </a>
                             </li>
@@ -424,14 +353,14 @@ $currentAppTheme=getUserAppTheme();
                 <li class="nav-item">
                     <a class="nav-link {{ markAsActiveLink('vendor.user.read.list_view') }}"
                         href="{{ route('vendor.user.read.list_view') }}">
-                        <i class="fa fa-users"></i>
+                        <svg class="ji" aria-hidden="true"><use href="#j-users"/></svg>
                         {{ __tr('Team Members') }}
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ markAsActiveLink('subscription.read.show') }}"
                         href="{{ route('subscription.read.show') }}">
-                        <i class="fa fa-id-card"></i>
+                        <svg class="ji" aria-hidden="true"><use href="#j-credit-card"/></svg>
                         {{ __tr('My Subscription') }}
                     </a>
                 </li>
@@ -439,7 +368,7 @@ $currentAppTheme=getUserAppTheme();
 
                 <a class="nav-link {{ markAsActiveLink('vendor.whatsapp.message.log.view') }}"
                                             href="{{ route('vendor.whatsapp.message.log.view') }}">
-                                            <i class="fas fa-history"></i>
+                                            <svg class="ji" aria-hidden="true"><use href="#j-history"/></svg>
                                             {{ __tr('Message Log') }}
                                         </a>
                                     </li>
@@ -448,7 +377,7 @@ $currentAppTheme=getUserAppTheme();
                         href="#vendorSettingsNav" data-toggle="collapse" role="button"
                         aria-expanded="@php echo !isWhatsAppBusinessAccountReady() ? 'true' : 'false'; @endphp"
                         aria-controls="vendorSettingsNav">
-                        <i class="fa fa-cogs"></i>
+                        <svg class="ji" aria-hidden="true"><use href="#j-settings"/></svg>
                         <span class="">{{ __tr('Settings') }}</span>
                     </a>
                     <div class="collapse @if(!isWhatsAppBusinessAccountReady()) show @endif lw-expandable-nav"

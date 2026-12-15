@@ -17,7 +17,7 @@ $vendorViewBySuperAdmin = null;
 ])
 @else
 @include('users.partials.header', [
-'title' => __tr('Hi __userFullName__,', [
+'title' => __tr('Welcome, __userFullName__', [
 '__userFullName__' => getUserAuthInfo('profile.first_name')
 ]),
 
@@ -48,7 +48,7 @@ $vendorViewBySuperAdmin = null;
     @endif
     @include('layouts.headers.cards')
     @if(hasVendorAccess() or $vendorViewBySuperAdmin )
-<div class="container-fluid">
+<div class="wj-get-started">
     @if (getVendorSettings('whatsapp_access_token_expired', null, null, $vendorIdOrUid))
     <div class="alert alert-danger">
         {{ __tr('Your WhatsApp token seems to be expired, Generate new token, prefer creating permanent token and save.') }}
@@ -57,12 +57,15 @@ $vendorViewBySuperAdmin = null;
             href="{{ route('vendor.settings.read', ['pageType' => 'whatsapp-cloud-api-setup']) }}">{{ __tr('Cloud API setup') }}</a>
     </div>
     @elseif (!isWhatsAppBusinessAccountReady($vendorIdOrUid))
-    <div class="alert alert-danger">
-        {{ __tr('You are not ready to send messages, WhatsApp Setup is Incomplete') }}
-        <br>
-        <a class="btn btn-sm btn-white my-2"
-            href="{{ route('vendor.settings.read', ['pageType' => 'whatsapp-cloud-api-setup']) }}">{{ __tr('Complete your WhatsApp Cloud API setup') }}</a>
-    </div>
+    <section class="wj-connect">
+        <span class="wj-connect-icon"><svg class="ji"><use href="#j-phone"/></svg></span>
+        <div><h2>{{ __tr('Connect your WhatsApp number') }}</h2>
+            <p>{{ __tr('Set up the WhatsApp Cloud API to start sending and receiving messages.') }}</p>
+        </div>
+        <a class="wj-pill wj-lime" href="{{ route('vendor.settings.read', ['pageType' => 'whatsapp-cloud-api-setup']) }}">
+            {{ __tr('Set up WhatsApp') }} <svg class="ji"><use href="#j-arrow-right"/></svg>
+        </a>
+    </section>
     @endif
     @if (getAppSettings('pusher_by_vendor') and !getVendorSettings('pusher_app_id', null, null, $vendorIdOrUid))
     <div class="alert alert-warning">
@@ -75,38 +78,23 @@ $vendorViewBySuperAdmin = null;
     </div>
     @endif
     @if(!$vendorViewBySuperAdmin)
-    <div class="row">
-        <div class="col-12 mb-5">
-            <fieldset>
-                <legend>{{ __tr('Quick Start') }}</legend>
-                <h3>
-                    <ol>
-                        <li>{{ __tr('Login to your Facebook Account') }}</li>
-                        <li>{!! __tr('Complete Setup as Shown in __cloudApiSetupLink__', [
-                            '__cloudApiSetupLink__' => '<a
-                                href="'. route('vendor.settings.read', ['pageType' => 'whatsapp-cloud-api-setup']) .'">'.
-                                __tr('WhatsApp Cloud API Setup').'</a>'
-                            ]) !!}</li>
-                        <li>{!! __tr('Manage and Sync WhatsApp templates at __manageContactsLink__',[
-                            '__manageContactsLink__' => '<a href="'. route('vendor.whatsapp_service.templates.read.list_view') .'">'. __tr('Manage WhatsApp Templates').'</a>'
-                            ]) !!}</li>
-                        <li>{!! __tr('Create your contact groups using __manageGroupsLink__', [
-                            '__manageGroupsLink__' => '<a href="'. route('vendor.contact.group.read.list_view') .'">'.
-                                __tr('Manage Groups').'</a>'
-                            ]) !!}</li>
-                        <li>{!! __tr('Create your Contacts or Upload excel file with predefined exportable template at __manageContactsLink__',[
-                            '__manageContactsLink__' => '<a href="'. route('vendor.contact.read.list_view') .'">'.
-                                __tr('Manage Contacts').'</a>'
-                            ]) !!}</li>
-                        <li>{!! __tr('Create & Schedule your Campaigns at __manageCampaignsLink__',[
-                            '__manageCampaignsLink__' => '<a href="'. route('vendor.campaign.read.list_view') .'">'.
-                                __tr('Manage Campaigns').'</a>'
-                            ]) !!}</li>
-                    </ol>
-                </h3>
-            </fieldset>
-        </div>
-    </div>
+    <section class="wj-panel wj-start">
+        <h2>{{ __tr('Your first campaign') }}</h2>
+        <ol>
+            @foreach([
+                [__tr('Connect WhatsApp'), __tr('Sign in with Facebook and link your business number.'), route('vendor.settings.read', ['pageType' => 'whatsapp-cloud-api-setup'])],
+                [__tr('Sync templates'), __tr('Choose an approved WhatsApp message.'), route('vendor.whatsapp_service.templates.read.list_view')],
+                [__tr('Create a group'), __tr('Organize people into an audience.'), route('vendor.contact.group.read.list_view')],
+                [__tr('Add contacts'), __tr('Enter contacts or upload a spreadsheet.'), route('vendor.contact.read.list_view')],
+                [__tr('Send a campaign'), __tr('Send now or schedule for later.'), route('vendor.campaign.read.list_view')],
+            ] as [$step, $hint, $link])
+                <li><a href="{{ $link }}"><b>{{ $loop->iteration }}</b>
+                    <strong>{{ $step }} <svg class="ji"><use href="#j-arrow-up-right"/></svg></strong>
+                    <span>{{ $hint }}</span></a>
+                </li>
+            @endforeach
+        </ol>
+    </section>
     @endif
 </div>
 @endif

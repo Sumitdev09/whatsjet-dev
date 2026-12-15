@@ -128,7 +128,7 @@ $vendorViewBySuperAdmin = false;
 </div>
 {{-- show.dropdown.result --}}
 @elseif(hasVendorAccess() or hasVendorUserAccess() or $vendorViewBySuperAdmin )
-<div class="header">
+<div class="header wj-vendor-stats">
     <div class="container-fluid">
         <div class="header-body">
             <!-- Card stats -->

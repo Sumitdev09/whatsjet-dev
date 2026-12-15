@@ -1,14 +1,19 @@
 <!-- Top navbar -->
 <nav class="navbar navbar-top navbar-expand-md navbar-dark d-md-flex d-none" id="navbar-main">
     <div class="container-fluid">
-        <!-- Brand -->
-         @if(hasVendorAccess() or hasVendorUserAccess())
-        <span class="h3 mb-0 text-white d-none d-lg-inline-block">{!! __tr('Welcome to __vendorName__ Account', [
-            '__vendorName__' => '<strong>'. getVendorSettings('title') .'</strong>'
-        ]) !!}</span>
-        @else
-            <a class="h4 mb-0 text-white d-none d-lg-inline-block" href="{{ route('home') }}">{{ __tr('Dashboard') }}</a>
-        @endif
+        <div class="wj-titlebar">
+            <button type="button" id="wjPin" aria-pressed="false" title="{{ __tr('Toggle sidebar') }}" aria-label="{{ __tr('Toggle sidebar') }}"><svg class="ji"><use href="#j-panel-left"/></svg></button>
+            <a href="{{ route('home') }}">
+                @if(hasVendorAccess() or hasVendorUserAccess())
+                    {{ getVendorSettings('title') }}
+                @else
+                    {{ getAppSettings('name') }}
+                @endif
+            </a>
+            <svg class="ji"><use href="#j-chevron-right"/></svg>
+            <strong>{{ hasCentralAccess() ? __tr('Admin console') : __tr('Workspace') }}</strong>
+        </div>
+        <button type="button" id="wjFind"><svg class="ji"><use href="#j-search"/></svg><span>{{ __tr('Search workspace') }}</span><kbd>Ctrl K</kbd></button>
         <!-- User -->
         <ul class="navbar-nav align-items-center d-none d-md-flex">
             @if(session('loggedByVendor') or session('loggedBySuperAdmin'))
@@ -64,7 +69,7 @@
           </li>
             <li class="nav-item dropdown">
                 <a class="nav-link pr-0 dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                     <i class="fa fa-user"></i> <span>{{ getUserAuthInfo('profile.full_name') }}</span>
+                     <span class="wj-initials">{{ mb_strtoupper(mb_substr(getUserAuthInfo('profile.first_name'), 0, 1).mb_substr(getUserAuthInfo('profile.last_name'), 0, 1)) }}</span><span class="wj-account-name">{{ getUserAuthInfo('profile.full_name') }}</span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-arrow dropdown-menu-right">
                     <div class=" dropdown-header noti-title">
@@ -100,3 +105,11 @@
         </ul>
     </div>
 </nav>
+<dialog id="wjDirectory" aria-label="{{ __tr('Search workspace') }}">
+    <div class="wj-findbar"><svg class="ji"><use href="#j-search"/></svg>
+        <input type="search" autocomplete="off" placeholder="{{ __tr('Find a page or setting') }}" aria-label="{{ __tr('Find a page or setting') }}">
+        <button type="button" aria-label="{{ __tr('Close') }}"><svg class="ji"><use href="#j-x"/></svg></button>
+    </div>
+    <div class="wj-results"></div>
+    <p hidden>{{ __tr('No matching pages found.') }}</p>
+</dialog>
