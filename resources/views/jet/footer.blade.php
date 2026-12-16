@@ -38,6 +38,7 @@
             <a href="#page-top">{{ __tr('Back to top') }} ↑</a>
         </div>
     </div>
+    @include('jet.credit')
 </footer>
 <dialog class="jet-choices" id="jetChoices" aria-labelledby="jetChoiceHeading" aria-describedby="jetCookieInfo">
     <button class="jet-dismiss" type="button" aria-label="{{ __tr('Close') }}"><svg class="ji" aria-hidden="true"><use href="#j-x"/></svg></button>

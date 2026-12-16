@@ -12,7 +12,7 @@ Container::getInstance()->instance('config', new Repository(['app' => ['locale' 
 $compiler = new BladeCompiler(new Filesystem(), sys_get_temp_dir());
 foreach ([
     'outer-home-3', 'jet/public-nav', 'jet/workflows', 'jet/plans',
-    'jet/public-shell', 'jet/hero', 'jet/examples', 'jet/inbox', 'jet/footer', 'jet/legal',
+    'jet/public-shell', 'jet/hero', 'jet/examples', 'jet/inbox', 'jet/footer', 'jet/credit', 'jet/legal',
     'configuration/website', 'layouts/navbars/sidebar',
     'layouts/navbars/navs/auth', 'contact/contact',
 ] as $view) {

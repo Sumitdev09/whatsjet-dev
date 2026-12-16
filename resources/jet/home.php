@@ -10,6 +10,7 @@ return [
         'support_phone' => ['Public support phone', '', 48, 'text', 'Include the country code'],
         'grievance' => ['Grievance officer or contact person', '', 160, 'text', 'Name and role, if applicable'],
         'updated' => ['Policies last updated', '2026-12-16', 10, 'date'],
+        'designer_name' => ['Design and development credit', 'Sumit Yadav', 80],
         'footer_note' => ['Footer introduction', 'WhatsApp campaigns, customer conversations and automated replies in one workspace.', 210],
         'legal_heading' => ['Policy center heading', 'Policies and support', 82],
         'legal_intro' => ['Policy center introduction', 'Find out how your data is handled, how billing works and where to get help.', 220],
