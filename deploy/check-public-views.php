@@ -46,6 +46,25 @@ foreach ($fields as $key => $field) {
         throw new RuntimeException("Invalid website setting: {$key}");
     }
 }
+// Test the same filtered fields used by requests, not just the full admin schema.
+$homeFields = \App\Support\JetWebsite::fieldsForPage('home');
+$homeDefaults = require $root . '/resources/jet/home.php';
+foreach ($homeDefaults as $items) {
+    foreach (array_keys($items) as $name) {
+        if (!isset($homeFields['jet_web_' . $name])) {
+            throw new RuntimeException("Missing homepage content: {$name}");
+        }
+    }
+}
+foreach (array_merge([null, 'home'], array_keys($documents)) as $page) {
+    $selected = \App\Support\JetWebsite::fieldsForPage($page);
+    foreach (array_keys($documents) as $slug) {
+        if (isset($selected['jet_web_' . $slug . '_body']) !== ($page === $slug)) {
+            throw new RuntimeException("Incorrect policy text selection: {$slug}");
+        }
+    }
+}
+echo 'Homepage content checked: ' . count($homeFields) . " fields including campaign messages.\n";
 $policyRoute = new \Illuminate\Routing\Route(['GET'], 'legal/{policy?}', ['uses' => 'ViewController@show']);
 $policyRoute->whereIn('policy', array_keys($documents));
 foreach (array_merge([''], array_keys($documents)) as $slug) {

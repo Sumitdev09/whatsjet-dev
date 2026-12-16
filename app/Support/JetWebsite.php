@@ -52,21 +52,32 @@ final class JetWebsite
         return $schema;
     }
 
-    // Load public text in a single query, off the main application settings path.
-    public static function content(?string $page = null): array
+    public static function fieldsForPage(?string $page): array
     {
-        $schema = self::fields();
+        // Only the nine registered documents have page-specific policy text.
+        // Campaign messages also end in "_body" and belong on the homepage.
+        $policyBodies = [];
+        foreach (self::policies() as $slug => $document) {
+            $policyBodies[$slug . '_body'] = $slug;
+        }
         $selected = [];
-        foreach ($schema as $key => $item) {
+        foreach (self::fields() as $key => $item) {
             $name = substr($key, 8);
             if (str_starts_with($name, 'home_') && $page !== 'home') {
                 continue;
             }
-            if (str_ends_with($name, '_body') && $name !== $page . '_body') {
+            if (isset($policyBodies[$name]) && $policyBodies[$name] !== $page) {
                 continue;
             }
             $selected[$key] = $item;
         }
+        return $selected;
+    }
+
+    // Load public text in a single query, off the main application settings path.
+    public static function content(?string $page = null): array
+    {
+        $selected = self::fieldsForPage($page);
         $values = ConfigurationModel::whereIn('name', array_keys($selected))->pluck('value', 'name');
         $result = [];
         foreach ($selected as $key => $field) {
