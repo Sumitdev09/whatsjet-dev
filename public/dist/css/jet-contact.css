@@ -1,13 +1,14 @@
 /* Keep the original form handler and application shell, with a public-facing layout. */
 .wj-contact-page {
   --contact-green: #087d43;
+  --contact-error: #bd2347;
   --contact-mint: #e3faeb;
   --contact-wash: #edfae0;
   --contact-edge: #d9e3e3;
   --contact-base: #fbfdfc;
 }
 html[lw-theme-mode=dark] .wj-contact-page {
-  --contact-green: #88ee9d;
+  --contact-green: #88ee9d; --contact-error: #ff91a4;
   --contact-mint: #1e4136;
   --contact-wash: #213e2c;
   --contact-edge: #3c4e59;
@@ -15,7 +16,7 @@ html[lw-theme-mode=dark] .wj-contact-page {
 }
 @media (prefers-color-scheme: dark) {
   html[lw-theme-mode=system_default] .wj-contact-page {
-    --contact-green: #88ee9d;
+    --contact-green: #88ee9d; --contact-error: #ff91a4;
     --contact-mint: #1e4136;
     --contact-wash: #213e2c;
     --contact-edge: #3c4e59;
@@ -157,7 +158,7 @@ body.wj-contact-page.lw-guest-page .main-content {
   letter-spacing: -.043em;
 }
 .wj-contact-page .wj-message-card > p { margin: 0 0 25px; font-size: 15px; font-weight: 430; color: var(--muted); line-height: 1.5; }
-#lwContactMailForm { display: grid; grid-template-columns: minmax(0,1fr); gap: 18px; }
+#lwContactMailForm { display: grid; grid-template-columns: minmax(0,1fr); gap: 23px; }
 .wj-contact-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 #lwContactMailForm .form-group { margin: 0; min-width: 0; }
 #lwContactMailForm .form-group > label:not(.lw-validation-error) {
@@ -206,8 +207,19 @@ body.wj-contact-page.lw-guest-page .main-content {
   outline: none;
 }
 #lwContactMailForm .input-group:focus-within > .ji { color: var(--contact-green); }
-#lwContactMailForm .form-control[aria-invalid=true] { border-color: #e54860 !important; }
-#lwContactMailForm .form-group .lw-validation-error:not(.form-control) { margin: 5px 0 0; font-size: 13px; }
+#lwContactMailForm .form-control:is([aria-invalid=true],.lw-validation-error) { border-color: #e54860 !important; }
+/* Use the existing field gap for the first error line. Clearing it on blur
+   must not move the button between pointerdown and pointerup. */
+#lwContactMailForm .form-group .lw-validation-error:not(.form-control) {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  margin: 2px 0 -18px;
+  color: var(--contact-error) !important;
+  text-align: start !important;
+  overflow-wrap: anywhere;
+}
+#lwContactMailForm .wj-pill:hover { transform: none; }
 #lwContactMailForm .wj-pill {
   min-height: 52px;
   font-size: 16px;
@@ -248,8 +260,8 @@ body.wj-contact-page.lw-guest-page .main-content {
   .wj-contact .wj-contact-intro > p { font-size: 15px; line-height: 1.52; }
   .wj-contact-page .wj-message-card { border-radius: 23px; padding: 23px 19px; }
   .wj-contact-page .wj-message-card > p { font-size: 14px; margin: 0 0 17px; }
-  .wj-contact-pair { grid-template-columns: minmax(0,1fr); gap: 14px; }
-  #lwContactMailForm { gap: 14px; }
+  .wj-contact-pair { grid-template-columns: minmax(0,1fr); gap: 22px; }
+  #lwContactMailForm { gap: 22px; }
   #lwContactMailForm .form-control { height: 47px; }
   #lwContactMailForm textarea.form-control { min-height: 108px; }
   .wj-contact-privacy { text-align: start; align-items: flex-start; font-size: 12px; }
