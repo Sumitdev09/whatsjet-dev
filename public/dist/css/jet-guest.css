@@ -78,3 +78,42 @@ html .lw-guest-page .card :is(.text-dark,.text-light,h1,h2,h3){color:var(--ink)!
  .wj-registration .card .card-body{padding-block:22px 18px!important}
 }
 .wj-registration .custom-control-label .text-white{color:var(--ink)!important}
+
+
+/* A single-column sign-in screen with room for the software keyboard and home indicator. */
+@media (max-width: 767.98px) {
+  .lw-guest-page .wj-public-nav, .wj-public .wj-public-nav { padding-top: env(safe-area-inset-top, 0px); }
+  .lw-guest-page .wj-public-nav div.wj-max { height: 61px; }
+  .lw-guest-page .wj-public-nav .wj-brand { font-size: 21px; }
+  html .lw-guest-page:has(.wj-entry) .main-content {
+    background: radial-gradient(ellipse 90% 32% at 98% 4%, var(--tint), transparent), var(--canvas) !important;
+    min-height: 100dvh;
+  }
+  .lw-guest-page .wj-entry {
+    width: min(100%, 510px); padding: clamp(20px, 5dvh, 42px) 14px calc(26px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+  }
+  .lw-guest-page .wj-entry-form {
+    margin-inline: auto; padding: clamp(20px, 5.7vw, 30px) clamp(16px, 4.9vw, 26px);
+    border: 1px solid var(--line); background: var(--surface); border-radius: 26px; box-shadow: var(--shadow);
+  }
+  .lw-guest-page .wj-entry-form h1 { font-size: clamp(30px, 8.4vw, 38px); margin-bottom: 7px; }
+  .lw-guest-page .wj-entry-form h1 + p { font-size: 15px; margin-bottom: 24px; }
+  .lw-guest-page .wj-entry-form .form-group { margin-bottom: 17px !important; }
+  .lw-guest-page .wj-entry-form .input-group-alternative { border-radius: 15px; }
+  .lw-guest-page .wj-entry-form .input-group-alternative :is(.form-control,.input-group-text) { min-height: 51px; }
+  .lw-guest-page .wj-entry-form input.form-control, .lw-guest-page .card :is(input,select,textarea).form-control { font-size: 16px; min-width: 0; }
+  .lw-guest-page .wj-entry-form .wj-reveal { min-width: 45px; padding: 0 12px; }
+  .lw-guest-page .wj-entry-form .custom-checkbox { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .lw-guest-page .wj-entry-form .custom-checkbox a { margin-inline-start: auto; float: none !important; padding-block: 6px; }
+  .lw-guest-page .wj-entry-form button[type=submit] { min-height: 52px; font-size: 16px; margin-block: 17px !important; }
+  .lw-guest-page .wj-access-links { padding-top: 19px; }
+  .lw-guest-page .wj-access-links p { margin-bottom: 0; }
+  .lw-guest-page .wj-guest-page-container-block, .lw-guest-page .lw-guest-page-container-block { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .lw-guest-page .card .card-body { padding: 17px; }
+}
+@media (max-width: 375px) {
+  .lw-guest-page .wj-entry { padding-inline: 9px; }
+  .lw-guest-page .wj-entry-form .custom-checkbox { display: block; }
+  .lw-guest-page .wj-entry-form .custom-checkbox a { display: block; text-align: end; }
+}

@@ -113,7 +113,8 @@ class AuthController extends BaseController
                 );
             }
 
-            // Get current logged in user details
+            // A web sign-in is confirmed on the destination, never before a 2FA challenge.
+            $processReaction['message'] = '';
             $currentUser = Auth::user();
             // Check if 2FA is enabled
             if ($currentUser->two_factor_secret and !__isEmpty($currentUser->two_factor_confirmed_at)) {
@@ -128,6 +129,8 @@ class AuthController extends BaseController
                     );
                 }
             }
+
+            $request->session()->flash('wjAuthNotice', 'login');
 
             return $this->responseAction(
                 $this->processResponse($processReaction, [], [], true),
@@ -371,13 +374,15 @@ class AuthController extends BaseController
     public function logout(CommonRequest $request)
     {
         $processReaction = $this->authEngine->processLogout($request);
+        if ($processReaction['reaction_code'] === 1) {
+            // Logout rotates the session. Flash the confirmation on the new session.
+            $processReaction['message'] = '';
+            $request->session()->flash('wjAuthNotice', 'logout');
+        }
 
         return $this->responseAction(
             $this->processResponse($processReaction, [], [], true),
-            $this->redirectTo('auth.login', [], [
-                __tr('You have been logged out successfully'),
-                'success',
-            ])
+            $this->redirectTo('auth.login')
         );
     }
 

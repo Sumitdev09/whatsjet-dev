@@ -95,10 +95,18 @@ body .dropdown-menu .dropdown-item.active{background:var(--tint)!important}
 .lw-spinner-box.wj-loading-inline { padding-block: 16px; animation: wj-appear .16s .15s backwards; }
 #wjProcessing { display: none; }
 @supports selector(body:has(*)) {
-  /* Outside the form, so transformed or scrolling modals cannot clip the blur.
-     Both flags are required. The request flag clears even for network errors. */
-  body:has(> #wjProcessing) .lw-form-in-process > .lw-spinner-box { display: none !important; }
-  body:has(.lw-form-in-process.lw-form-processing > .lw-spinner-box) > #wjProcessing {
+  /* The request scope clears on completion or failure. Use it instead of
+     spinner markup, which can remain in a hidden modal after a failed request. */
+  body:has(> #wjProcessing) :is(.lw-form-in-process > .lw-spinner-box, .dataTables_processing, .wj-loading-inline) {
+    display: none !important;
+  }
+  body:has(
+    .lw-form-in-process.lw-form-processing > .lw-spinner-box,
+    table[lwdatatable].lw-form-processing,
+    .lw-form-processing[data-response-template],
+    .lw-form-processing[data-pre-callback="appFuncs.clearContainer"],
+    .lw-form-processing.lw-ajax-link-action[data-toggle="modal"]
+  ) > #wjProcessing {
     display: grid;
     place-items: center;
     position: fixed;
@@ -193,4 +201,62 @@ body .dropdown-menu .dropdown-item.active{background:var(--tint)!important}
   .wj-flight, .wj-flight::before, .wj-flight::after,
   .wj-flight > span, .wj-flight > span::before, .wj-flight > span::after { animation: none; }
   body #wjProcessing, .lw-spinner-box.wj-loading-inline { animation-duration: 0s !important; }
+}
+
+/* One session confirmation, clear of the navigation and form actions. */
+.wj-auth-notice {
+  position: fixed;
+  z-index: 1080;
+  inset-inline: 0;
+  bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: min(358px, calc(100% - 32px));
+  padding: 16px 12px 16px 17px;
+  border: 1px solid #ffffff24;
+  border-radius: 21px;
+  color: white;
+  background: radial-gradient(ellipse 52% 200% at 0% 100%, #38684466, transparent), #122337;
+  box-shadow: 0 14px 42px #0e20312b, 0 3px 9px #0e20311a;
+  font: 450 14px/1.4 var(--wj-type);
+  text-align: start;
+  animation: wj-notice-in .32s cubic-bezier(.2,.8,.25,1) both;
+}
+.wj-auth-notice [role=status] { flex: 1; color: #d4dfe7; overflow-wrap: anywhere; }
+.wj-auth-notice strong { display: block; color: white; font: 650 17px/1.3 var(--wj-type); letter-spacing: -.35px; margin-bottom: 2px; }
+.wj-notice-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--lime);
+  color: #122337;
+  box-shadow: 0 0 0 5px #a0fa2812;
+}
+.wj-notice-icon .ji { width: 24px; height: 24px; stroke-width: 2.35; }
+.wj-auth-notice button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid #ffffff17;
+  border-radius: 50%;
+  color: #d4dfe7;
+  background: #ffffff08;
+  cursor: pointer;
+}
+.wj-auth-notice button .ji { width: 18px; height: 18px; }
+.wj-auth-notice button:hover { background: #ffffff1c; color: white; }
+.wj-auth-notice button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.wj-auth-notice.is-leaving { animation: wj-notice-out .18s ease-in both; }
+@keyframes wj-notice-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes wj-notice-out { to { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .wj-auth-notice, .wj-auth-notice.is-leaving { animation: none; }
 }

@@ -109,6 +109,11 @@ document.querySelectorAll('.wj-reveal').forEach(toggle=>toggle.addEventListener(
     input.value='';render();directory.showModal();input.focus();
   }
   document.getElementById('wjFind').onclick=openFinder;
+  const phoneSearch=document.getElementById('wjPhoneSearch');
+  if (phoneSearch && document.getElementById('wjPhoneDock') && typeof directory.showModal === 'function') {
+    phoneSearch.hidden=false;
+    phoneSearch.addEventListener('click',openFinder);
+  }
   directory.querySelector('button').onclick=()=>directory.close();
   directory.addEventListener('click',e=>{if(e.target===directory)directory.close();});
   document.addEventListener('keydown',e=>{
@@ -152,14 +157,33 @@ if (location.hash==='#addVendorModal' && document.querySelector('#addVendorModal
     label.textContent = cell.textContent.trim();
     cell.replaceChildren(label);
   }
-  function refresh(table) {
+  function prepareSearch(table) {
     const panel = table.closest('.wj-records');
     const search = panel.querySelector('.dataTables_filter input');
     if (search && !search.placeholder && panel.dataset.wjSearch) {
       search.placeholder = panel.dataset.wjSearch;
       search.closest('label')?.classList.add('wj-search-field');
     }
+  }
+  // A second line carries hidden contact fields without changing sort or export values.
+  function mobileContacts(table, columns) {
+    if (table.id !== 'lwContactList' || !window.matchMedia('(max-width: 767.98px)').matches) return;
+    const first = columns.find(th => th.dataset.name === 'first_name');
+    if (!first) return;
+    const hidden = columns.filter(th => ['last_name','phone_number'].includes(th.dataset.name) && getComputedStyle(th).display === 'none');
+    for (const row of table.tBodies[0]?.rows || []) {
+      if (row.cells.length !== columns.length || row.classList.contains('child')) continue;
+      const cell = row.cells[first.cellIndex];
+      cell.classList.add('wj-person');
+      const note = hidden.map(th => row.cells[th.cellIndex].textContent.trim()).filter(Boolean).join(' · ');
+      if (note) cell.dataset.wjNote = note;
+      else delete cell.dataset.wjNote;
+    }
+  }
+  function refresh(table) {
+    prepareSearch(table);
     const columns = Array.from(table.tHead?.rows[0]?.cells || []);
+    mobileContacts(table, columns);
     const states = columns.filter(th => fields.has(th.dataset.name) || th.dataset.template === '#messageStatusColumnTemplate');
     if (!states.length) return;
     for (const row of table.tBodies[0]?.rows || []) {
@@ -173,14 +197,80 @@ if (location.hash==='#addVendorModal' && document.querySelector('#addVendorModal
       }
     }
   }
+  // Install before the initial draw so the search label does not jump when results arrive.
+  if (window.jQuery) {
+    window.jQuery(document).on('preInit.dt.wj', selector, function () { prepareSearch(this); });
+  }
   function ready() {
     document.querySelectorAll(selector).forEach(refresh);
     if (window.jQuery) {
-      window.jQuery(document).on('draw.dt.wj init.dt.wj responsive-display.dt.wj', selector, function () {
+      window.jQuery(document).on('draw.dt.wj init.dt.wj responsive-display.dt.wj responsive-resize.dt.wj', selector, function () {
         refresh(this);
       });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true });
   else ready();
+})();
+
+// A successful login or logout returns a single server-rendered notice after redirect.
+(() => {
+  const notice = document.getElementById('wjAuthNotice');
+  if (!notice) return;
+  let timer;
+  function pause() { clearTimeout(timer); }
+  function dismiss() {
+    pause();
+    notice.classList.add('is-leaving');
+    setTimeout(() => notice.remove(), 190);
+  }
+  function resume() {
+    pause();
+    if (!notice.matches(':hover, :focus-within, .is-leaving')) {
+      timer = setTimeout(dismiss, 5000);
+    }
+  }
+  notice.querySelector('button').addEventListener('click', dismiss);
+  notice.addEventListener('mouseenter', pause);
+  notice.addEventListener('mouseleave', resume);
+  notice.addEventListener('focusin', pause);
+  notice.addEventListener('focusout', () => requestAnimationFrame(resume));
+  window.addEventListener('pagehide', () => { pause(); notice.remove(); }, { once: true });
+  resume();
+})();
+
+// Keep the dock clear of the keyboard. Let Bootstrap own menu visibility.
+(() => {
+  const dock = document.getElementById('wjPhoneDock');
+  const menu = document.getElementById('sidenav-collapse-main');
+  if (!dock || !menu) return;
+  const phone = window.matchMedia('(max-width: 767.98px)');
+  const viewport = window.visualViewport;
+  function syncKeyboard() {
+    const editing = document.activeElement?.matches('textarea,input:not([type=checkbox],[type=radio],[type=button],[type=submit]),[contenteditable=true]');
+    const obscured = viewport && window.innerHeight - viewport.height > 130;
+    document.body.classList.toggle('wj-keyboard', phone.matches && !!editing && (!viewport || obscured || window.innerHeight < 540));
+  }
+  document.addEventListener('focusin', syncKeyboard);
+  document.addEventListener('focusout', () => requestAnimationFrame(syncKeyboard));
+  viewport?.addEventListener('resize', syncKeyboard);
+  window.addEventListener('resize', syncKeyboard);
+  window.addEventListener('pageshow', syncKeyboard);
+
+  const more = document.getElementById('wjPhoneMore');
+  const close = () => {
+    if (window.jQuery?.fn.collapse) window.jQuery(menu).collapse('hide');
+    else menu.querySelector('button[data-toggle=collapse]')?.click();
+  };
+  document.addEventListener('click', event => {
+    if (!phone.matches || !menu.classList.contains('show')) return;
+    if (event.target.closest('#wjPhoneMore, [data-target="#sidenav-collapse-main"]')) return;
+    if (!menu.contains(event.target) || event.target.closest('[data-toggle=modal]')) close();
+  });
+  document.addEventListener('keydown', event => {
+    if (phone.matches && event.key === 'Escape' && menu.classList.contains('show')) {
+      close();
+      more?.focus();
+    }
+  });
 })();

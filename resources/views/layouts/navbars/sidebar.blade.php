@@ -13,6 +13,9 @@ $currentAppTheme=getUserAppTheme();
                 aria-controls="sidenav-main" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span><span class="fa fa-bars d-none"></span>
             </button>
+            <button type="button" id="wjPhoneSearch" aria-label="{{ __tr('Search workspace') }}" aria-haspopup="dialog" aria-controls="wjDirectory" hidden>
+                <svg class="ji" aria-hidden="true"><use href="#j-search"/></svg>
+            </button>
             <!-- Brand -->
             <a class="navbar-brand wj-side-brand" href="{{ url('/') }}">@include('jet.brand')</a>
         </span>
@@ -250,7 +253,7 @@ $currentAppTheme=getUserAppTheme();
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#" data-toggle="modal" data-target="#lwScanMeDialog">
+                    <a class="nav-link" href="#" data-toggle="modal" data-target="{{ getVendorSettings('current_phone_number_number') ? '#lwScanMeDialog' : '#wjQrSetup' }}">
                         <svg class="ji" aria-hidden="true"><use href="#j-qr-code"/></svg>
                         {{ __tr('QR Code') }}
                     </a>
@@ -423,3 +426,7 @@ $currentAppTheme=getUserAppTheme();
         </div>
     </div>
 </nav>
+@include('jet.mobile-nav')
+@if ((hasVendorAccess() or hasVendorUserAccess()) and !getVendorSettings('current_phone_number_number'))
+    @include('jet.qr-setup')
+@endif
