@@ -147,6 +147,11 @@
                             </div>
                         </div>
                         @endif
+                        <p class="text-center small mt-4 mb-0">
+                            <a href="{{ route('jet.legal', ['policy'=>'terms']) }}" target="_blank" rel="noopener">{{ __tr('Terms of service') }}</a>
+                            · <a href="{{ route('jet.legal', ['policy'=>'privacy']) }}" target="_blank" rel="noopener">{{ __tr('Privacy policy') }}</a>
+                            · <a href="{{ route('jet.legal', ['policy'=>'cookies']) }}" target="_blank" rel="noopener">{{ __tr('Cookie policy') }}</a>
+                        </p>
                         <!-- create account action -->
                         <div class="text-center">
                             <button  type="submit" class="btn btn-success btn-lg btn-block mt-5">{{ __tr('Create Account') }}</button>

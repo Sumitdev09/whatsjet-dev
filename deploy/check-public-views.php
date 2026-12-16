@@ -12,6 +12,8 @@ Container::getInstance()->instance('config', new Repository(['app' => ['locale' 
 $compiler = new BladeCompiler(new Filesystem(), sys_get_temp_dir());
 foreach ([
     'outer-home-3', 'jet/public-nav', 'jet/workflows', 'jet/plans',
+    'jet/public-shell', 'jet/hero', 'jet/examples', 'jet/inbox', 'jet/footer', 'jet/legal',
+    'configuration/website', 'layouts/navbars/sidebar',
     'layouts/navbars/navs/auth', 'contact/contact',
 ] as $view) {
     $source = file_get_contents($root . '/resources/views/' . $view . '.blade.php');
@@ -21,6 +23,40 @@ foreach ([
         throw new RuntimeException("Cannot compile view {$view}: " . $error->getMessage(), 0, $error);
     }
 }
+
+// Check the settings schema and policy links before the web server is started.
+foreach (['config/__settings.php', 'routes/web.php'] as $file) {
+    token_get_all(file_get_contents($root . '/' . $file), TOKEN_PARSE);
+}
+$documents = \App\Support\JetWebsite::policies();
+$fields = \App\Support\JetWebsite::fields();
+$footer = file_get_contents($root . '/resources/views/jet/footer.blade.php');
+foreach ($documents as $slug => $doc) {
+    if (!preg_match('/^[a-z-]+$/D', $slug) || !str_contains($footer, "'" . $slug . "'")) {
+        throw new RuntimeException("Invalid or missing footer policy: {$slug}");
+    }
+    foreach (['title', 'summary', 'body', 'subject'] as $part) {
+        if (empty($fields['jet_web_' . $slug . '_' . $part]['sample'])) {
+            throw new RuntimeException("Missing policy field: {$slug}.{$part}");
+        }
+    }
+}
+foreach ($fields as $key => $field) {
+    if (!preg_match('/^jet_web_[a-z0-9_]+$/D', $key) || mb_strlen($field['sample']) > $field['limit']) {
+        throw new RuntimeException("Invalid website setting: {$key}");
+    }
+}
+$policyRoute = new \Illuminate\Routing\Route(['GET'], 'legal/{policy?}', ['uses' => 'ViewController@show']);
+$policyRoute->whereIn('policy', array_keys($documents));
+foreach (array_merge([''], array_keys($documents)) as $slug) {
+    if (!$policyRoute->matches(\Illuminate\Http\Request::create(rtrim('/legal/' . $slug, '/')))) {
+        throw new RuntimeException("Unreachable policy URL: {$slug}");
+    }
+}
+if ($policyRoute->matches(\Illuminate\Http\Request::create('/legal/unknown-document'))) {
+    throw new RuntimeException('Unknown policies must not match a public route.');
+}
+echo 'WhatsJet website fields checked: ' . count($fields) . '. Policy URLs checked: ' . (count($documents) + 1) . "\n";
 
 $plans = require $root . '/config/lw-plans.php';
 $enabled = 0;

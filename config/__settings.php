@@ -20,11 +20,13 @@ return [
         'vendor_terms',
         'user_terms',
         'welcome_email_content',
+        ...array_keys(\App\Support\JetWebsite::fields()),
     ],
 
     /* Configuration Setting Items
     ------------------------------------------------------------------------- */
     'items' => [
+        'website' => \App\Support\JetWebsite::fields(),
         'general' => [
             'logo_name' => [
                 'key' => 'logo_name',

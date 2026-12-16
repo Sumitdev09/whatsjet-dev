@@ -3,17 +3,6 @@ body.wj-public{background:var(--surface)!important;font-size:16px;margin:0;line-
 .wj-public a{color:var(--ink);text-decoration:none}
 .wj-public .wj-public-nav{border-color:transparent}
 .wj-public [hidden]{display:none!important}
-.wj-showcase{overflow:hidden;position:relative;isolation:isolate;padding:0 0 68px;background:radial-gradient(ellipse 64% 45% at 50% 75%,var(--wash),transparent 93%),linear-gradient(var(--surface) 20%,var(--canvas))}
-.wj-showcase:before{content:'';position:absolute;inset:0;z-index:-1;opacity:.27;background-image:radial-gradient(var(--quiet) .9px,transparent 1px);background-size:19px 19px;mask-image:linear-gradient(transparent 14%,#000 57%,transparent)}
-.wj-hero{text-align:center;padding:55px 18px 48px}
-.wj-eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;line-height:1;font-weight:550;border-radius:99px;padding:8px 14px 8px 11px;box-shadow:0 2px 5px #162d4005}
-.wj-eyebrow i{color:#189354;font-size:17px}
-.wj-hero h1{font-size:clamp(48px,5.65vw,89px);font-weight:750;line-height:1.005;letter-spacing:-.066em;margin:20px auto 23px;max-width:1080px;text-wrap:balance}
-.wj-hero h1 span{display:inline-block;position:relative}
-.wj-hero h1 svg{position:absolute;width:108%;height:.21em;bottom:-.098em;left:-2%;z-index:-1}
-.wj-hero p{max-width:530px;margin:0 auto 26px;color:var(--muted);font-size:clamp(17px,1.3vw,20px);line-height:1.5;letter-spacing:-.26px;text-wrap:balance}
-.wj-actions{display:flex;justify-content:center;gap:12px}
-.wj-actions .wj-pill{min-height:50px;padding:0 23px;font-size:16px}
 .wj-preview{max-width:1132px;width:91%;margin:0 auto;display:flex;background:var(--canvas);border:7px solid var(--surface);box-shadow:0 0 0 1px #16303d0c,0 20px 68px #112f4417,0 6px 14px #27364306;border-radius:28px;overflow:hidden;text-align:start;scroll-margin-top:45px;font-size:14px}
 .wj-preview button,.wj-preview input{background:none;border:none;color:var(--ink);font:inherit}
 .wj-rail{display:flex;flex-direction:column;align-items:center;padding:17px 13px;gap:13px;background:var(--surface)}
@@ -82,17 +71,9 @@ body.wj-public #pricing{background:var(--canvas)!important;padding:0!important}
 #faq summary{font-weight:600;font-size:19px;letter-spacing:-.5px;display:flex;gap:18px;align-items:center;justify-content:space-between;cursor:pointer;padding:22px 0}
 #faq details[open] svg{transform:rotate(45deg)}
 #faq details p{padding-bottom:24px}
-.wj-public-footer{border-top:1px solid var(--line);padding:30px 0}
-.wj-public-footer div{display:flex;align-items:center;gap:24px;font-size:15px;flex-wrap:wrap}
-.wj-public-footer small{margin-inline-end:auto;color:var(--muted)}
 @media(max-width:1100px){.wj-folders{display:none}.wj-work{grid-template-columns:38fr 62fr}.wj-preview{width:94%}}
 @media(max-width:830px){.wj-rail{display:none}.wj-desk{padding:0 7px 7px}.wj-work{gap:8px}.wj-thread span{grid-column:2/-1}.wj-thread time,.wj-thread i{display:none}.wj-feature-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){
- .wj-hero{padding:42px 12px 34px}
- .wj-hero h1{font-size:clamp(30px,9.3vw,55px);letter-spacing:-.059em;line-height:1.06;margin:20px 0}
- .wj-hero p{font-size:16px;margin-bottom:22px;max-width:380px}
- .wj-actions{gap:8px}.wj-actions .wj-pill{min-height:45px;font-size:14px;padding:0 16px;gap:7px}
- .wj-showcase{padding-bottom:36px}
  .wj-work{display:block}
  .wj-preview{width:93%;border:4px solid var(--surface);border-radius:23px}
  .wj-preview:not(.show-chat) .wj-conversations,.wj-preview.show-chat .wj-threads,.wj-desk-head .wj-pill{display:none}
@@ -108,15 +89,11 @@ body.wj-public #pricing{background:var(--canvas)!important;padding:0!important}
  .wj-feature-grid{grid-template-columns:1fr;gap:12px}
  .wj-feature-grid article{padding:22px}
  .wj-feature-grid article span{margin-bottom:14px}
- .wj-public-footer div{gap:16px}
- .wj-public-footer small{order:5;flex-basis:100%}
- .wj-public-footer a:first-child{margin-inline-end:auto}
 }
 .wj-preview{padding:0}
 .wj-thread-view header img{margin:0}
 .wj-feed .out{max-width:88%}
 .wj-feed .out .ji{float:inline-end;margin-top:3px}
-.wj-hero h1{letter-spacing:-.056em}
 .wj-public-nav .wj-doors{order:3}
 
 /* Product walkthrough */

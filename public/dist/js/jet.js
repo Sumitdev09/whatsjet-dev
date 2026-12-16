@@ -84,12 +84,22 @@ document.querySelectorAll('.wj-reveal').forEach(toggle=>toggle.addEventListener(
     pin.setAttribute('aria-expanded', String(open));
     pin.querySelector('use')?.setAttribute('href', open ? '#j-panel-left-close' : '#j-panel-left-open');
     if (!remember) return;
-    try { localStorage.setItem('wj:expanded', open ? '1' : '0'); } catch {}
+    try {
+      if (localStorage.getItem('wj:prefs:v1') === 'allow') {
+        localStorage.setItem('wj:expanded', open ? '1' : '0');
+      }
+    } catch {}
     clearTimeout(layoutTimer);
     layoutTimer = setTimeout(fitWorkspace, reduced.matches ? 0 : 330);
   }
   let saved = false;
-  try { saved = localStorage.getItem('wj:expanded') === '1'; } catch {}
+  try {
+    if (localStorage.getItem('wj:prefs:v1') === 'allow') {
+      saved = localStorage.getItem('wj:expanded') === '1';
+    } else {
+      localStorage.removeItem('wj:expanded');
+    }
+  } catch {}
   pinRail(saved, false);
   requestAnimationFrame(() => document.body.classList.add('wj-rail-ready'));
   pin.onclick = () => pinRail(!isExpanded());

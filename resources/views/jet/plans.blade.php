@@ -19,9 +19,9 @@
         $offers[$key] = [$item, $structure, $periods];
     }
     $audiences = [
-        'plan_4' => __tr('For a small team managing its first shared number.'),
-        'plan_5' => __tr('For teams that run regular campaigns and share replies.'),
-        'plan_6' => __tr('For larger contact lists and multiple support agents.'),
+        'plan_4' => $site['home_offer_0'],
+        'plan_5' => $site['home_offer_1'],
+        'plan_6' => $site['home_offer_2'],
     ];
     $canManage = isLoggedIn() && hasCentralAccess();
     $canSubscribe = isLoggedIn() && !$canManage && hasVendorAccess('administrative');
@@ -29,7 +29,7 @@
 <section id="pricing" aria-labelledby="wjPlansTitle">
     <div class="wj-max wj-section">
         <div class="wj-kicker">{{ __tr('Pricing') }}</div>
-        <h2 id="wjPlansTitle">{{ __tr('Choose a plan that fits your team') }}</h2>
+        <h2 id="wjPlansTitle">{{ $site['home_pricing'] }}</h2>
         @if($hasBothPeriods)
             <fieldset class="wj-periods">
                 <legend class="wj-visually-hidden">{{ __tr('Billing period') }}</legend>
@@ -134,5 +134,9 @@
             {{ __tr('WhatsApp messaging fees are separate.') }}
             <a href="https://business.whatsapp.com/products/platform-pricing" target="_blank" rel="noopener noreferrer">{{ __tr('See Meta rates') }} <svg class="ji" aria-hidden="true"><use href="#j-arrow-up-right"/></svg></a>
         </p>
+        <div class="jet-plan-links">
+            <a href="{{ route('jet.legal', ['policy'=>'payments']) }}">{{ __tr('Payments and billing') }}</a>
+            <a href="{{ route('jet.legal', ['policy'=>'refunds']) }}">{{ __tr('Refunds and cancellations') }}</a>
+        </div>
     </div>
 </section>

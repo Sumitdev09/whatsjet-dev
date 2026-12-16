@@ -1,6 +1,10 @@
 @php
 
     $planSubject = '';
+    $topic = request()->query('topic');
+    if (is_string($topic) && isset(\App\Support\JetWebsite::policies()[$topic])) {
+        $planSubject = \App\Support\JetWebsite::content()[$topic . '_subject'];
+    }
     $requestedPlan = request()->query('plan');
     $requestedCycle = request()->query('cycle');
     if (is_string($requestedPlan) && in_array($requestedCycle, ['monthly', 'yearly'], true)) {
@@ -105,6 +109,7 @@
                  <button type="submit" class="btn btn-primary btn-lg my-3 btn-block">{{ __tr('Submit') }}</button>
              </div>
             </form>
+    <p class="text-center mt-3"><a href="{{ route('jet.legal', ['policy'=>'privacy']) }}">{{ __tr('Privacy policy') }}</a> · <a href="{{ route('jet.legal') }}">{{ __tr('Policies and support') }}</a></p>
           </div>
         </div>
     </div>

@@ -10,7 +10,7 @@ $threads = [
 @endphp
 <section id="inbox" class="wj-preview" aria-label="{{ __tr('Sample inbox') }}">
     <aside class="wj-rail" aria-hidden="true">
-        <img src="{{ asset('imgs/jet/mark.svg') }}" width="34" height="34" alt="">
+        <img loading="lazy" src="{{ asset('imgs/jet/mark.svg') }}" width="34" height="34" alt="">
         @foreach(['layout-dashboard','messages-square','users','megaphone','bot','chart-column','settings'] as $ico)
             <span @class(['current' => $ico === 'messages-square'])><svg class="ji"><use href="#j-{{ $ico }}"/></svg></span>
         @endforeach
@@ -19,7 +19,7 @@ $threads = [
         <div class="wj-desk-head">
             <strong>{{ __tr('Messages') }}</strong>
             <span class="wj-demo-tag">{{ __tr('Interactive preview') }}</span>
-            <a href="{{ isLoggedIn() ? route('central.console') : route('auth.login') }}" class="wj-pill wj-lime"><svg class="ji"><use href="#j-square-pen"/></svg>{{ __tr('New message') }}</a>
+            <a href="{{ $joinUrl }}" class="wj-pill wj-lime"><svg class="ji"><use href="#j-square-pen"/></svg>{{ $joinLabel }}</a>
         </div>
         <div class="wj-work">
             <div class="wj-folders">
@@ -31,7 +31,7 @@ $threads = [
                 <label class="wj-find"><svg class="ji"><use href="#j-search"/></svg><input type="search" placeholder="{{ __tr('Search conversations') }}" aria-label="{{ __tr('Search conversations') }}"></label>
                 @foreach($threads as $key => [$name,$time,$tag,$question,$answer,$follow,$reply,$unread])
                     <button type="button" class="wj-thread" data-tag="{{ $tag }}" data-thread="{{ $key }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
-                        <img src="{{ asset('imgs/jet/avatar-'.$key.'.jpg') }}" alt="" width="44" height="44">
+                        <img loading="lazy" src="{{ asset('imgs/jet/avatar-'.$key.'.jpg') }}" alt="" width="44" height="44">
                         <span><b>{{ $name }}</b><small>{{ __tr($follow) }}</small></span><time>{{ $time }}</time>
                         @if($unread)<i>1</i>@endif
                     </button>
@@ -42,7 +42,7 @@ $threads = [
                 @foreach($threads as $key => [$name,$time,$tag,$question,$answer,$follow,$reply])
                     <article class="wj-thread-view" data-chat="{{ $key }}" @if(!$loop->first) hidden @endif>
                         <header><button type="button" class="wj-back" aria-label="{{ __tr('Conversations') }}"><svg class="ji"><use href="#j-arrow-left"/></svg></button>
-                        <img src="{{ asset('imgs/jet/avatar-'.$key.'.jpg') }}" alt="" width="42" height="42">
+                        <img loading="lazy" src="{{ asset('imgs/jet/avatar-'.$key.'.jpg') }}" alt="" width="42" height="42">
                         <span><b>{{ $name }}</b><small>{{ __tr('Online') }}</small></span>
                         <em>{{ __tr($tag) }}</em><i class="fab fa-whatsapp" aria-label="WhatsApp"></i></header>
                         <div class="wj-feed">

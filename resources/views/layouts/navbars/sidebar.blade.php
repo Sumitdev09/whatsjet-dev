@@ -162,6 +162,12 @@ $currentAppTheme=getUserAppTheme();
                                     {{ __tr('General') }}
                                 </a>
                             </li>
+                            <li class="nav-item {{ request('pageType') == 'website' ? 'active' : '' }}">
+                                <a class="nav-link" href="{{ route('manage.configuration.read', ['pageType' => 'website']) }}">
+                                    <i class="fa fa-globe"></i>
+                                    {{ __tr('Website & policies') }}
+                                </a>
+                            </li>
                             <li class="nav-item {{ request('pageType') == 'user' ? 'active' : '' }}">
                                 <a class="nav-link"
                                     href="{{ route('manage.configuration.read', ['pageType' => 'user']) }}">

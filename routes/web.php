@@ -39,6 +39,11 @@ Route::get('/', [
     HomeController::class,
     'homePageView',
 ])->name('landing_page');
+// Stable, public policy URLs with a constrained list of supported documents.
+Route::view('/legal/{policy?}', 'jet.legal')
+    ->whereIn('policy', array_keys(\App\Support\JetWebsite::policies()))
+    ->name('jet.legal');
+
 // user console
 Route::get('/console', function () {
     return hasCentralAccess() ? Redirect::route('central.console') : Redirect::route('vendor.console');
