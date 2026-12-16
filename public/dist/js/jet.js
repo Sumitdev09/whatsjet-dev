@@ -60,16 +60,56 @@ document.querySelectorAll('.wj-reveal').forEach(toggle=>toggle.addEventListener(
   const directory=document.getElementById('wjDirectory');
   if(!rail || !directory)return;
   const pin=document.getElementById('wjPin');
-  function pinRail(open) {
-    document.body.classList.toggle('wj-pinned',open);
-    pin.setAttribute('aria-pressed',String(open));
+  const desktop = window.matchMedia('(min-width: 768px)');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const isExpanded = () => document.body.classList.contains('wj-pinned');
+  let layoutTimer;
+
+  function fitWorkspace() {
+    clearTimeout(layoutTimer);
+    const $ = window.jQuery;
+    if ($?.fn.dataTable) {
+      document.querySelectorAll('.main-content table.dataTable').forEach(table => {
+        if (!table.offsetWidth || !$.fn.dataTable.isDataTable(table)) return;
+        const api = $(table).DataTable();
+        api.columns.adjust();
+        api.responsive?.recalc?.();
+      });
+    }
+    // Existing chart and flow canvases listen for resize rather than container changes.
+    window.dispatchEvent(new Event('resize'));
   }
-  try {pinRail(localStorage.getItem('wj:expanded')==='1');}catch{}
-  pin.onclick=()=>{
-    const expanded=pin.getAttribute('aria-pressed')!=='true';
-    pinRail(expanded);
-    try {localStorage.setItem('wj:expanded',expanded?'1':'0');}catch{}
-  };
+  function pinRail(open, remember = true) {
+    document.body.classList.toggle('wj-pinned', open);
+    pin.setAttribute('aria-expanded', String(open));
+    pin.querySelector('use')?.setAttribute('href', open ? '#j-panel-left-close' : '#j-panel-left-open');
+    if (!remember) return;
+    try { localStorage.setItem('wj:expanded', open ? '1' : '0'); } catch {}
+    clearTimeout(layoutTimer);
+    layoutTimer = setTimeout(fitWorkspace, reduced.matches ? 0 : 330);
+  }
+  let saved = false;
+  try { saved = localStorage.getItem('wj:expanded') === '1'; } catch {}
+  pinRail(saved, false);
+  requestAnimationFrame(() => document.body.classList.add('wj-rail-ready'));
+  pin.onclick = () => pinRail(!isExpanded());
+  rail.addEventListener('click', event => {
+    if (!desktop.matches || isExpanded()) return;
+    const trigger = event.target.closest('.navbar-nav a[data-toggle="collapse"]');
+    if (!trigger) return;
+    // A remembered sub-menu may already be open inside the collapsed rail.
+    if (trigger.nextElementSibling?.classList.contains('show')) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    pinRail(true);
+  }, true);
+  document.addEventListener('keydown', event => {
+    if (!desktop.matches || !isExpanded() || event.key !== 'Escape' || directory.open) return;
+    if (!rail.contains(event.target) && !pin.contains(event.target)) return;
+    pinRail(false);
+    pin.focus();
+  });
   const links=Array.from(rail.querySelectorAll('.navbar-nav a.nav-link'));
   const routes=[];
   for(const link of links){
@@ -273,4 +313,22 @@ if (location.hash==='#addVendorModal' && document.querySelector('#addVendorModal
       more?.focus();
     }
   });
+})();
+
+// All examples remain readable if scripts are unavailable.
+(() => {
+  const picker = document.querySelector('.wj-case-select');
+  if (!picker) return;
+  const buttons = Array.from(picker.querySelectorAll('button[aria-controls]'));
+  const panels = buttons.map(button => document.getElementById(button.getAttribute('aria-controls')));
+  if (!buttons.length || panels.some(panel => !panel)) return;
+  function choose(index) {
+    buttons.forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(i === index));
+      panels[i].hidden = i !== index;
+    });
+  }
+  buttons.forEach((button, i) => button.addEventListener('click', () => choose(i)));
+  choose(0);
+  picker.hidden = false;
 })();

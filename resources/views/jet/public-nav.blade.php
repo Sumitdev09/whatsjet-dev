@@ -6,7 +6,7 @@ $wjCanJoin = getAppSettings('enable_vendor_registration') || getAppSettings('mes
         <a href="{{ url('/') }}" class="wj-home-link">@include('jet.brand')</a>
         <div class="wj-doors">
             @if(isLoggedIn())
-                <a class="wj-pill wj-dark" href="{{ route('central.console') }}">{{ __tr('Dashboard') }} <svg class="ji"><use href="#j-arrow-up-right"/></svg></a>
+                <a class="wj-pill wj-dark" href="{{ route(hasCentralAccess() ? 'central.console' : 'vendor.console') }}">{{ __tr('Dashboard') }} <svg class="ji"><use href="#j-arrow-up-right"/></svg></a>
             @else
                 @if(!request()->routeIs('auth.login'))
                     <a class="wj-sign" href="{{ route('auth.login') }}">{{ __tr('Log in') }}</a>
@@ -19,6 +19,7 @@ $wjCanJoin = getAppSettings('enable_vendor_registration') || getAppSettings('mes
         </div>
         <ul class="wj-menu" id="wjPublicMenu">
             <li><a href="{{ url('/#features') }}">{{ __tr('Features') }}</a></li>
+            <li><a href="{{ url('/#workflows') }}">{{ __tr('How it works') }}</a></li>
             <li><a href="{{ url('/#pricing') }}">{{ __tr('Pricing') }}</a></li>
             <li><a href="{{ url('/#faq') }}">{{ __tr('FAQ') }}</a></li>
             <li><a href="{{ route('user.contact.form') }}">{{ __tr('Contact') }}</a></li>

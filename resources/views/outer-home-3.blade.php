@@ -9,7 +9,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title> {{ (isset($title) and $title) ? ' - ' . $title : __tr('Welcome') }} - {{ $appName }}</title>
     <!-- Primary Meta Tags -->
@@ -53,7 +53,7 @@
 @include('jet.symbols')
 @include('jet.public-nav')
 @php
-    $joinUrl = isLoggedIn() ? route('central.console') : (getAppSettings('enable_vendor_registration') ? route('auth.register') : route('auth.login'));
+    $joinUrl = isLoggedIn() ? route(hasCentralAccess() ? 'central.console' : 'vendor.console') : (getAppSettings('enable_vendor_registration') ? route('auth.register') : route('auth.login'));
     $joinLabel = isLoggedIn() ? __tr('Open dashboard') : (getAppSettings('enable_vendor_registration') ? __tr('Get started') : __tr('Log in'));
 @endphp
 <main>
@@ -85,162 +85,8 @@
             @endforeach
         </div>
     </section>
-    <!-- pricing blocks -->
-    <section class="lw-pricing-block-cards" id="pricing">
-        <div class="wj-max wj-section">
-            <div class="wj-kicker">{{ __tr('Pricing') }}</div>
-            <h2>{{ __tr('Choose your plan') }}</h2>
-            <!-- free plan  -->
-            <div class="row justify-content-center">
-                @php
-                    $freePlanDetails = getFreePlan();
-                    $freePlanStructure = getConfigFreePlan();
-                    $paidPlans = getPaidPlans();
-                    $planStructure = getConfigPaidPlans();
-                @endphp
-
-                @if ($freePlanDetails['enabled'])
-                    <div class="col-sm-12 col-md-6 col-lg-4 col-xl-4 mb-4">
-                        <div class="card border-0 text-center text-dark h-100">
-                            <div class="card-header bg-transparent border-0">
-                                <!-- title -->
-                                <h4 class="mt-3">{{ $freePlanDetails['title'] }}</h4>
-                                <!-- title -->
-                            </div>
-                            <hr class="my-3">
-                            <div class="card-body">
-                                <!--  pricing -->
-                                <h3 class="price mb-4">{{ formatAmount(0, true, true) }}
-                                    <span>{{ __tr('/ monthly') }}</span>
-                                </h3>
-                                <br>
-                                <h3 class="price mb-4">
-                                    {{ formatAmount(0, true, true) }}<span>{{ __tr('/ yearly') }}</span>
-                                </h3>
-                                <!--  /pricing -->
-
-                                <small><a class="text-muted " target="_blank"
-                                        href="https://business.whatsapp.com/products/platform-pricing">{{ __tr('+ WhatsApp Cloud Messaging Charges') }}
-                                        <i class="fas fa-external-link-alt "></i></a></small>
-                                <hr class="my-4">
-                                <!-- features  -->
-                                <ul class="p-0 m-0">
-                                    @foreach ($freePlanStructure['features'] as $featureKey => $featureValue)
-                                        @php
-                                            $configFeatureValue = $featureValue;
-                                            $featureValue = $freePlanDetails['features'][$featureKey];
-                                        @endphp
-                                        <li>
-                                            @if (isset($featureValue['type']) and $featureValue['type'] == 'switch')
-                                                @if (isset($featureValue['limit']) and $featureValue['limit'])
-                                                    <i class="fa fa-check mr-3 text-success"></i>
-                                                @else
-                                                    <i class="fa fa-times mr-3 text-danger"></i>
-                                                @endif
-                                                {{ $configFeatureValue['description'] }}
-                                            @else
-                                                <strong>
-                                                    @if (isset($featureValue['limit']) and $featureValue['limit'] < 0)
-                                                        {{ __tr('Unlimited') }}
-                                                    @elseif(isset($featureValue['limit']))
-                                                        {{ __tr($featureValue['limit']) }}
-                                                    @endif
-                                                </strong>
-                                                {{ $configFeatureValue['description'] }}
-                                                {{ $configFeatureValue['limit_duration_title'] ?? '' }}
-                                            @endif
-                                        </li>
-                                    @endforeach
-                                </ul>
-                                <!-- /features -->
-                                <div class="pricing-price"><a class="wj-pill wj-dark" href="{{ $joinUrl }}">{{ $joinLabel }} <svg class="ji"><use href="#j-arrow-right"/></svg></a></div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- /free plan-->
-                @endif
-                <!-- paid plan -->
-                @foreach ($planStructure as $planKey => $plan)
-                    @php
-                        $planId = $plan['id'];
-                        $features = $plan['features'];
-                        $savedPlan = $paidPlans[$planKey];
-                        $charges = $savedPlan['charges'];
-                        if (!$savedPlan['enabled']) {
-                            continue;
-                        }
-                    @endphp
-                    <div class="col-sm-12 col-md-6 col-lg-4 col-xl-4 mb-4">
-                        <div class="card border-0 text-center text-dark h-100">
-                            <div class="card-header border-0 bg-transparent">
-                                <!-- title -->
-                                <h4 class="mt-3">{{ $savedPlan['title'] ?? $plan['title'] }}
-                                </h4>
-                                <!-- /title -->
-                            </div>
-                            <hr class="my-3">
-                            <div class="card-body">
-
-                                <!--  pricing -->
-                                @foreach ($charges as $itemKey => $itemValue)
-                                    @php
-                                        if (!$itemValue['enabled']) {
-                                            continue;
-                                        }
-                                    @endphp
-                                    <h2 class="price mb-3">
-                                        {{ formatAmount($itemValue['charge'], true, true) }}<span>
-                                            /{{ Arr::get($plan['charges'][$itemKey], 'title', '') }}</span></h2>
-                                    <br>
-                                @endforeach
-                                <!--  /pricing -->
-
-                                <small><a class="text-muted" target="_blank"
-                                        href="https://business.whatsapp.com/products/platform-pricing">{{ __tr('+ WhatsApp Cloud Messaging Charges') }}
-                                        <i class="fas fa-external-link-alt"></i></a></small>
-
-                                <hr class="my-4">
-                                <!-- features  -->
-                                <ul class="p-0 m-0">
-                                    @foreach ($plan['features'] as $featureKey => $featureValue)
-                                        @php
-                                            $configFeatureValue = $featureValue;
-                                            $featureValue = $savedPlan['features'][$featureKey];
-                                        @endphp
-                                        <li>
-                                            @if (isset($featureValue['type']) and $featureValue['type'] == 'switch')
-                                                @if (isset($featureValue['limit']) and $featureValue['limit'])
-                                                    <i class="fa fa-check mr-3 text-success"></i>
-                                                @else
-                                                    <i class="fa fa-times mr-3 text-danger"></i>
-                                                @endif
-                                                {{ $configFeatureValue['description'] }}
-                                            @else
-                                                <strong>
-                                                    @if (isset($featureValue['limit']) and $featureValue['limit'] < 0)
-                                                        {{ __tr('Unlimited') }}
-                                                    @elseif(isset($featureValue['limit']))
-                                                        {{ __tr($featureValue['limit']) }}
-                                                    @endif
-                                                </strong>
-                                                {{ $configFeatureValue['description'] }}
-                                                {{ $configFeatureValue['limit_duration_title'] ?? '' }}
-                                            @endif
-                                        </li>
-                                    @endforeach
-                                </ul>
-                                <!-- /features  -->
-                                <div class="pricing-price"><a class="wj-pill wj-dark" href="{{ $joinUrl }}">{{ $joinLabel }} <svg class="ji"><use href="#j-arrow-right"/></svg></a></div>
-                            </div>
-
-                        </div>
-                    </div>
-                @endforeach
-                <!-- /paid plan  -->
-            </div>
-        </div>
-    </section>
-    <!-- /pricing blocks -->
+    @include('jet.workflows')
+    @include('jet.plans')
 
     <section class="wj-section wj-max" id="faq">
         <div class="wj-kicker">{{ __tr('FAQ') }}</div>
@@ -249,10 +95,22 @@
             ['How do I get started?', 'Create an account, then open Settings and choose WhatsApp Setup to connect your business number.'],
             ['Can my team reply from one number?', 'Yes. Invite team members, choose their permissions and assign conversations from your shared inbox.'],
             ['How do campaigns work?', 'Choose contacts who have opted in, select an approved WhatsApp template and send it now or schedule it for later.'],
-            ['Are WhatsApp messaging charges included?', 'Meta charges for WhatsApp Business Platform messages separately. The links in each plan explain the current rates.']
+        ['What do I need to connect WhatsApp?', 'You need a Meta business account, access to the WhatsApp Business Platform and an eligible business phone number. Meta may ask you to verify your business or number.'],
+        ['Which plan fits my team?', 'Check the number of contacts you need to store, the number of agents who will reply and how many campaigns you expect to send each month. Choose a plan that covers all three.'],
+        ['Can I bring my existing contacts?', 'Yes. In Contacts, choose Upload Contacts and follow the CSV instructions. Only send marketing messages to people who have agreed to receive them.'],
+        ['When do I need a message template?', 'You can reply freely during the 24-hour customer service window after a customer messages you. Outside that window, use a template approved by WhatsApp.'],
+        ['Are WhatsApp messaging charges included?', 'No. Meta charges separately for eligible WhatsApp messages. Pricing depends on the message category and recipient market. See the WhatsApp rates linked below the plans.']
         ] as [$question,$answer])
             <details><summary>{{ __tr($question) }}<svg class="ji"><use href="#j-plus"/></svg></summary><p>{{ __tr($answer) }}</p></details>
         @endforeach
+    </section>
+    <section class="wj-max wj-home-end">
+        <div><h2>{{ __tr('Ready to bring your team into one inbox?') }}</h2>
+        <p>{{ __tr('Start with your workspace or ask us about your setup.') }}</p></div>
+        <div>
+            <a href="{{ route('user.contact.form') }}">{{ __tr('Contact us') }}</a>
+            <a class="wj-pill wj-lime" href="{{ $joinUrl }}">{{ $joinLabel }} <svg class="ji" aria-hidden="true"><use href="#j-arrow-right"/></svg></a>
+        </div>
     </section>
 </main>
 <footer class="wj-public-footer">

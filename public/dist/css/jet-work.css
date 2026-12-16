@@ -1,7 +1,7 @@
 /* Workspace frame */
 html body.lw-authenticated-page,html body.lw-authenticated-page>.main-content{background:var(--canvas)!important;color:var(--ink)!important;min-height:100vh}
 body.lw-authenticated-page{--wj-nav:84px;--wj-gap:clamp(20px,2.55vw,44px);font-size:15px}
-body.lw-authenticated-page.wj-pinned{--wj-nav:252px}
+body.lw-authenticated-page.wj-pinned{--wj-nav:var(--wj-open,252px)}
 .lw-authenticated-page :is(h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.h4,.h5){font-family:var(--wj-type);color:var(--ink);font-weight:650}
 #sidenav-main.navbar.lw-sidebar-container,#navbar-main.navbar.navbar-top{border:0!important;background:var(--surface)!important;box-shadow:none!important}
 #sidenav-main .wj-side-brand{padding:0!important;margin:0;display:flex;align-items:center;justify-content:flex-start}
@@ -20,19 +20,89 @@ body.lw-authenticated-page.wj-pinned{--wj-nav:252px}
 #sidenav-main.navbar .navbar-nav .nav-sm .nav-link{min-height:36px;font-size:13px;font-weight:470;white-space:normal;padding:9px 10px 9px 30px!important;gap:10px;border-radius:11px}
 #sidenav-main .navbar-nav .nav-sm .nav-link :is(i,.ji){font-size:13px;height:15px;min-width:17px!important;width:17px!important}
 #sidenav-main .navbar-nav .nav-link .ml--2{margin:0!important}
-@media(min-width:768px){
- body.lw-authenticated-page #sidenav-main{display:block;position:fixed!important;inset-block:0;inset-inline-start:0;inset-inline-end:auto;border-inline-end:1px solid var(--line)!important;width:var(--wj-nav)!important;max-width:252px!important;padding:0 18px 20px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;transition:none;z-index:1034}
- body.lw-authenticated-page #sidenav-main:is(:hover,:focus-within){width:252px!important;box-shadow:var(--shadow)!important}
- #sidenav-main .container-fluid{display:block!important;margin:0!important;padding:0!important;min-height:0!important;width:214px!important}
- #sidenav-main .container-fluid>span{display:flex;align-items:center;padding-inline:4px;height:76px;margin-bottom:20px;border-bottom:1px solid var(--line)}
- #sidenav-main #sidenav-collapse-main{width:214px;margin:0!important;padding:0!important;display:block!important;overflow:visible}
- body:not(.wj-pinned) #sidenav-main:not(:hover,:focus-within) .wj-side-brand{width:38px;overflow:hidden}
- body:not(.wj-pinned) #sidenav-main:not(:hover,:focus-within) .wj-side-brand .wj-custom-logo{width:38px;object-fit:contain}
- body:not(.wj-pinned) #sidenav-main.navbar:not(:hover,:focus-within) .navbar-nav>.nav-item>.nav-link{width:46px;overflow:hidden;border-radius:50%;gap:20px}
- body:not(.wj-pinned) #sidenav-main:not(:hover,:focus-within) .navbar-nav .lw-expandable-nav{display:none!important}
- body.lw-authenticated-page>.main-content{margin:0!important;margin-inline-start:var(--wj-nav)!important;padding-top:76px!important;overflow:visible}
- body.lw-authenticated-page .main-content #navbar-main{top:0;left:auto!important;right:auto!important;inset-inline-start:var(--wj-nav)!important;margin:0!important;height:76px;padding:0 var(--wj-gap)!important;width:calc(100% - var(--wj-nav))!important;border-bottom:1px solid var(--line)!important;z-index:1030}
- #navbar-main>.container-fluid{display:flex;justify-content:space-between;padding:0;gap:18px;flex-wrap:nowrap}
+/* One width controls the rail, masthead and page. Only a deliberate action
+   expands it, so crossing the edge with a pointer never covers the content. */
+@media (min-width: 768px) {
+  body.lw-authenticated-page {
+    --wj-open: clamp(222px, 21vw, 256px);
+    --wj-rail-motion: .29s cubic-bezier(.22,.72,.19,1);
+  }
+  body.lw-authenticated-page #sidenav-main {
+    display: block; position: fixed !important; z-index: 1034; inset-block: 0;
+    inset-inline-start: 0; inset-inline-end: auto; box-sizing: border-box;
+    width: var(--wj-nav) !important; max-width: var(--wj-open) !important;
+    padding: 0 18px 20px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+    border-inline-end: 1px solid var(--line) !important; scrollbar-width: none;
+  }
+  #sidenav-main .container-fluid {
+    display: block !important; margin: 0 !important; padding: 0 !important;
+    min-height: 0 !important; width: calc(var(--wj-open) - 37px) !important;
+  }
+  #sidenav-main .container-fluid > span {
+    display: flex; align-items: center; padding-inline: 4px; height: 76px; margin-bottom: 14px;
+    border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 3;
+  }
+  #sidenav-main #sidenav-collapse-main { width: 100%; margin: 0 !important; padding: 0 !important; display: block !important; overflow: visible; }
+  #sidenav-main .wj-side-brand { overflow: hidden; width: 100%; }
+  #sidenav-main .wj-side-brand .wj-brand span { max-width: calc(var(--wj-open) - 108px); }
+  #sidenav-main.navbar .navbar-nav > .nav-item > .nav-link {
+    box-sizing: border-box; width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; gap: 12px;
+  }
+  #sidenav-main.navbar .navbar-nav > .nav-item > .nav-link > span:not(.badge) {
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0;
+  }
+  #sidenav-main.navbar .navbar-nav > .nav-item > .nav-link[aria-expanded=true]:not(.active) {
+    background: var(--soft) !important; color: var(--ink) !important;
+  }
+  #sidenav-main.navbar .navbar-nav .nav-sm .nav-link {
+    min-width: 0; padding-inline-start: 18px !important; line-height: 1.4; overflow-wrap: anywhere;
+  }
+  #sidenav-main .nav-sm { border-inline-start: 1px solid var(--line); margin-inline-start: 21px; }
+  body:not(.wj-pinned) #sidenav-main .wj-side-brand { width: 38px; }
+  body:not(.wj-pinned) #sidenav-main .wj-side-brand .wj-custom-logo { width: 38px; object-fit: contain; }
+  body:not(.wj-pinned) #sidenav-main.navbar .navbar-nav > .nav-item > .nav-link { width: 46px; border-radius: 18px; gap: 18px; }
+  body:not(.wj-pinned) #sidenav-main .navbar-nav .lw-expandable-nav { display: none !important; }
+  body.lw-authenticated-page > .main-content {
+    margin: 0 !important; margin-inline-start: var(--wj-nav) !important; padding-top: 76px !important;
+    min-width: 0; width: auto !important; overflow: visible;
+  }
+  body.lw-authenticated-page .main-content #navbar-main {
+    top: 0; left: auto !important; right: auto !important; inset-inline-start: var(--wj-nav) !important;
+    width: calc(100% - var(--wj-nav)) !important; margin: 0 !important; height: 76px; box-sizing: border-box;
+    padding: 0 var(--wj-gap) !important; border-bottom: 1px solid var(--line) !important; z-index: 1030;
+  }
+  #navbar-main > .container-fluid { display: flex; justify-content: space-between; padding: 0; gap: 18px; flex-wrap: nowrap; }
+  #navbar-main #wjPin { flex: none; cursor: pointer; }
+  body.wj-pinned #navbar-main #wjPin { background: var(--tint); color: var(--leaf); }
+  [dir=rtl] #wjPin .ji { transform: scaleX(-1); }
+}
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  body.wj-rail-ready #sidenav-main { transition: width var(--wj-rail-motion); }
+  body.wj-rail-ready > .main-content { transition: margin-inline-start var(--wj-rail-motion); }
+  body.wj-rail-ready .main-content #navbar-main { transition: inset-inline-start var(--wj-rail-motion), width var(--wj-rail-motion); }
+  body.wj-rail-ready #sidenav-main .wj-side-brand,
+  body.wj-rail-ready #sidenav-main.navbar .navbar-nav > .nav-item > .nav-link {
+    transition: width var(--wj-rail-motion), gap var(--wj-rail-motion), border-radius var(--wj-rail-motion), background-color .16s, color .16s;
+  }
+  body.wj-pinned.wj-rail-ready #sidenav-main .lw-expandable-nav.show { animation: wj-submenu-in .18s .08s ease-out both; }
+  @keyframes wj-submenu-in { from { opacity: 0; transform: translateY(-4px); } }
+}
+@media (min-width: 768px) and (max-width: 1250px) {
+  body.wj-pinned .wj-overview, body.wj-pinned .wj-vendor-stats .row.mb-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  body.wj-pinned .wj-dashboard-grid { grid-template-columns: minmax(0,1fr); }
+  body.wj-pinned #navbar-main .wj-account-name, body.wj-pinned #wjFind kbd { display: none; }
+  body.wj-pinned .main-content > .header.d-flex + .container-fluid > .row > div:first-child:has(> .float-right) {
+    margin-top: 0 !important; padding-inline-start: 15px !important; pointer-events: auto;
+  }
+  body.wj-pinned #lwWhatsAppChatWindow > .row { display: grid; grid-template-columns: minmax(205px, 30%) minmax(0,1fr); gap: 10px; }
+  body.wj-pinned #lwWhatsAppChatWindow > .row > .lw-contact-crm-block { grid-column: 1/-1; height: auto; }
+}
+@media (min-width: 768px) and (max-width: 1060px) {
+  body.wj-pinned #navbar-main .wj-titlebar a, body.wj-pinned #navbar-main .wj-titlebar > .ji, body.wj-pinned #navbar-main #wjFind span { display: none; }
+  body.wj-pinned #navbar-main #wjFind { min-width: 40px; padding: 0; justify-content: center; }
+  body.wj-pinned #navbar-main > .container-fluid { gap: 9px; }
+  body.wj-pinned .wj-connect { flex-wrap: wrap; }
+  body.wj-pinned .wj-start ol { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 #navbar-main .wj-titlebar,#wjFind,#navbar-main .navbar-nav,#navbar-main .navbar-nav>li>a.nav-link{display:flex;gap:12px;align-items:center}
 #navbar-main .wj-titlebar{font-size:15px;letter-spacing:-.35px;min-width:0;white-space:nowrap}
@@ -46,7 +116,7 @@ body.lw-authenticated-page.wj-pinned{--wj-nav:252px}
 #navbar-main #themeMenuDropdown,#wjPin,.wj-initials,.wj-findbar button{display:grid;place-items:center;border-radius:50%;height:38px;width:38px;background:var(--soft);color:var(--muted);border:0;flex:none}
 #navbar-main #themeMenuDropdown:after{display:none}
 #navbar-main #wjPin{background:none;border-radius:10px;margin-inline-start:-8px}
-#navbar-main #wjPin:hover,#navbar-main #wjPin[aria-pressed=true]{background:var(--soft)}
+#navbar-main #wjPin:hover,#navbar-main #wjPin[aria-expanded=true]{background:var(--soft)}
 .wj-initials{background:var(--tint);color:var(--leaf);font-size:13px}
 .wj-account-name{max-width:170px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #navbar-main #wjFind{margin-inline-start:auto;gap:9px;font-size:13px;color:var(--muted);border:1px solid var(--line);background:var(--soft);height:40px;padding:0 10px 0 14px;border-radius:25px;min-width:235px;white-space:nowrap}

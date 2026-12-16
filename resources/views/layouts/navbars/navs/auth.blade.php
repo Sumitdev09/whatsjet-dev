@@ -2,7 +2,7 @@
 <nav class="navbar navbar-top navbar-expand-md navbar-dark d-md-flex d-none" id="navbar-main">
     <div class="container-fluid">
         <div class="wj-titlebar">
-            <button type="button" id="wjPin" aria-pressed="false" title="{{ __tr('Toggle sidebar') }}" aria-label="{{ __tr('Toggle sidebar') }}"><svg class="ji"><use href="#j-panel-left"/></svg></button>
+            <button type="button" id="wjPin" aria-controls="sidenav-main" aria-expanded="false" title="{{ __tr('Toggle sidebar') }}" aria-label="{{ __tr('Toggle sidebar') }}"><svg class="ji"><use href="#j-panel-left-open"/></svg></button>
             <a href="{{ route('home') }}">
                 @if(hasVendorAccess() or hasVendorUserAccess())
                     {{ getVendorSettings('title') }}

@@ -19,6 +19,7 @@ RUN --mount=type=bind,source=.,target=/build cp -a /build/. . \
     && cp deploy/php.ini /etc/php/8.4/apache2/conf.d/99-whatsjet.ini \
     && rm -rf public/media-storage locale && mkdir -p bootstrap/cache /var/lib/whatsjet \
     && chmod -R a+rX /srv/whatsjet \
+    && php deploy/check-public-views.php \
     && php deploy/build-assets.php && chmod 0644 deploy/asset-hashes.php \
     && apache2ctl configtest
 EXPOSE 10000

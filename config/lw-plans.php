@@ -1,6 +1,6 @@
 <?php
 
-return [
+$plans = [
     'free' => [ // only one plan, do not change this key
         'id' => 'free', // do not change this id
         'enabled' => true,
@@ -225,3 +225,32 @@ return [
         ],
     ],
 ];
+
+// Additional catalogue entries have their own stable IDs. Saved settings override
+// these defaults through getPaidPlans(), including disabled charges and custom prices.
+foreach ([
+    'plan_4' => ['Starter', 10, 100, 500, 10, 2, 15, 5, 5],
+    'plan_5' => ['Growth', 20, 200, 2500, 50, 5, 50, 20, 15],
+    'plan_6' => ['Scale', 30, 300, 10000, 150, 15, 150, 60, 40],
+] as $id => [$name, $monthly, $yearly, $contacts, $campaigns, $agents, $replies, $flows, $fields]) {
+    $plans['paid'][$id] = array_replace_recursive($plans['paid']['plan_1'], [
+        'id' => $id,
+        'title' => $name,
+        'enabled' => true,
+        'popular' => $id === 'plan_5',
+        'features' => [
+            'contacts' => ['limit' => $contacts],
+            'campaigns' => ['limit' => $campaigns],
+            'system_users' => ['limit' => $agents],
+            'bot_replies' => ['limit' => $replies],
+            'bot_flows' => ['limit' => $flows],
+            'contact_custom_fields' => ['limit' => $fields],
+        ],
+        'charges' => [
+            'monthly' => ['enabled' => true, 'charge' => $monthly, 'price_id' => ''],
+            'yearly' => ['enabled' => true, 'charge' => $yearly, 'price_id' => ''],
+        ],
+    ]);
+}
+
+return $plans;

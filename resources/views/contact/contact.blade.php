@@ -1,6 +1,14 @@
 @php
 
-    $currentAppTheme = '';
+    $planSubject = '';
+    $requestedPlan = request()->query('plan');
+    $requestedCycle = request()->query('cycle');
+    if (is_string($requestedPlan) && in_array($requestedCycle, ['monthly', 'yearly'], true)) {
+        $selectedPlan = getPaidPlans()[$requestedPlan] ?? null;
+        if (!empty($selectedPlan['enabled']) && !empty($selectedPlan['charges'][$requestedCycle]['enabled'])) {
+            $planSubject = __tr('Subscription enquiry') . ' — ' . $selectedPlan['title'] . ' (' . __tr($requestedCycle) . ')';
+        }
+    }
     // Default theme from settings
     $currentAppTheme = getUserAppTheme();
 @endphp
@@ -78,7 +86,7 @@
                              <div class="input-group-prepend">
                                  <span class="input-group-text"><i class="fa fa-book"></i></span>
                              </div>
-                             <input class="form-control" id="floatingSubject" placeholder="{{ __tr('Subject') }}" type="text" name="subject" value="{{ old('full_name') }}" required>
+                             <input class="form-control" id="floatingSubject" placeholder="{{ __tr('Subject') }}" type="text" name="subject" value="{{ old('subject', $planSubject) }}" required>
                          </div>
                      </div>
                     <!-- Message -->
