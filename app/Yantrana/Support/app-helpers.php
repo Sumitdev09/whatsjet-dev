@@ -582,81 +582,11 @@ if (! function_exists('getAppSettings')) {
             }
         }
 
-        // Check if request for logo image url
-        if ($itemName == 'logo_image_url') {
-            $logoName = getAppSettings('logo_name');
-            $logoNameInConfig = configItem('logo_name');
-            if ($logoName == $logoNameInConfig) {
-                return asset('imgs/' . $logoNameInConfig);
+        if (str_ends_with($itemName, '_image_url')) {
+            $slot = substr($itemName, 0, -10);
+            if (in_array($slot, \App\Support\Branding::SLOTS, true)) {
+                return \App\Support\Branding::url($slot);
             }
-            $logoFilePath = getPathByKey('logo') . '/' . $logoName;
-            $logoImageUrl = getMediaUrl($logoFilePath);
-            return $logoImageUrl;
-        }
-        // Check if request for small logo image url
-        if ($itemName == 'small_logo_image_url') {
-            $smallLogoName = getAppSettings('small_logo_name');
-            $smallLogoNameInConfig = configItem('small_logo_name');
-            if (!$smallLogoName) {
-                return asset('imgs/' . $smallLogoNameInConfig);
-            }
-            $smallLogoFilePath = getPathByKey('small_logo') . '/' . $smallLogoName;
-            $smallLogoImageUrl = getMediaUrl($smallLogoFilePath);
-            return $smallLogoImageUrl;
-        }
-
-        // Check if request for favicon url
-        if ($itemName == 'favicon_image_url') {
-            $faviconName = getAppSettings('favicon_name');
-            $faviconNameInConfig = configItem('favicon_name');
-            if ($faviconName == $faviconNameInConfig) {
-                return asset('imgs/' . $faviconNameInConfig);
-            }
-            $faviconFilePath = getPathByKey('favicon') . '/' . $faviconName;
-            $faviconImageUrl = getMediaUrl($faviconFilePath);
-            if (! $faviconImageUrl) {
-                $faviconImageUrl = asset('imgs/' . configItem('favicon_name'));
-            }
-
-            return $faviconImageUrl;
-        }
-        // Check if request for dark theme logo image url
-        if ($itemName == 'dark_theme_logo_image_url') {
-            $logoName = getAppSettings('dark_theme_logo_name');
-            $logoNameInConfig = configItem('dark_theme_logo_name');
-            if ($logoName == $logoNameInConfig) {
-                return asset('imgs/' . $logoNameInConfig);
-            }
-            $logoFilePath = getPathByKey('dark_theme_logo') . '/' . $logoName;
-            $logoImageUrl = getMediaUrl($logoFilePath);
-            return $logoImageUrl;
-        }
-        // Check if request for dark theme small logo image url
-        if ($itemName == 'dark_theme_small_logo_image_url') {
-            $smallLogoName = getAppSettings('dark_theme_small_logo_name');
-            $smallLogoNameInConfig = configItem('dark_theme_small_logo_name');
-            if (!$smallLogoName) {
-                return asset('imgs/' . $smallLogoNameInConfig);
-            }
-            $smallLogoFilePath = getPathByKey('dark_theme_small_logo') . '/' . $smallLogoName;
-            $smallLogoImageUrl = getMediaUrl($smallLogoFilePath);
-            return $smallLogoImageUrl;
-        }
-
-        // Check if request for dark theme favicon url
-        if ($itemName == 'dark_theme_favicon_image_url') {
-            $faviconName = getAppSettings('dark_theme_favicon_name');
-            $faviconNameInConfig = configItem('dark_theme_favicon_name');
-            if ($faviconName == $faviconNameInConfig) {
-                return asset('imgs/' . $faviconNameInConfig);
-            }
-            $faviconFilePath = getPathByKey('dark_theme_favicon') . '/' . $faviconName;
-            $faviconImageUrl = getMediaUrl($faviconFilePath);
-            if (! $faviconImageUrl) {
-                $faviconImageUrl = asset('imgs/' . configItem('favicon_name'));
-            }
-
-            return $faviconImageUrl;
         }
 
         return null;

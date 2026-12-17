@@ -25,12 +25,10 @@
     <meta name="twitter:title" content="{{ $documentTitle }}">
     <meta name="twitter:description" content="{{ $pageSummary }}">
     <meta name="twitter:image" content="{{ getAppSettings('logo_image_url') }}">
-    <!-- Light Theme Favicon -->
-    <link href="{{ getAppSettings('favicon_image_url') == asset('imgs/favicon.png') ? asset('imgs/jet/mark.svg') : getAppSettings('favicon_image_url') }}" rel="icon" media="(prefers-color-scheme: light)">
-
-    <!-- Dark Theme Favicon -->
-    <link href="{{ getAppSettings('dark_theme_favicon_image_url') == asset('imgs/favicon.png') ? asset('imgs/jet/mark.svg') : getAppSettings('dark_theme_favicon_image_url') }}" rel="icon"
-        media="(prefers-color-scheme: dark)">
+    <link href="{{ getAppSettings($currentAppTheme === 'dark' ? 'dark_theme_favicon_image_url' : 'favicon_image_url') }}" rel="icon">
+    @if($currentAppTheme === 'system_default')
+        <link href="{{ getAppSettings('dark_theme_favicon_image_url') }}" rel="icon" media="(prefers-color-scheme: dark)">
+    @endif
 
     {!! __yesset([
         'static-assets/packages/fontawesome/css/all.css',

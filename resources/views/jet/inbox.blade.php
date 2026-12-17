@@ -10,7 +10,7 @@ $threads = [
 @endphp
 <section id="inbox" class="wj-preview" aria-label="{{ __tr('Sample inbox') }}">
     <aside class="wj-rail" aria-hidden="true">
-        <img loading="lazy" src="{{ asset('imgs/jet/mark.svg') }}" width="34" height="34" alt="">
+        <img loading="lazy" src="{{ getAppSettings(getUserAppTheme() === 'dark' ? 'dark_theme_small_logo_image_url' : 'small_logo_image_url') }}" width="34" height="34" alt="">
         @foreach(['layout-dashboard','messages-square','users','megaphone','bot','chart-column','settings'] as $ico)
             <span @class(['current' => $ico === 'messages-square'])><svg class="ji"><use href="#j-{{ $ico }}"/></svg></span>
         @endforeach

@@ -20,6 +20,7 @@ return [
         'vendor_terms',
         'user_terms',
         'welcome_email_content',
+        ...\App\Support\Branding::binaryKeys(),
         ...array_keys(\App\Support\JetWebsite::fields()),
     ],
 
@@ -27,6 +28,12 @@ return [
     ------------------------------------------------------------------------- */
     'items' => [
         'website' => \App\Support\JetWebsite::fields(),
+        'branding' => [
+            'brand_display' => [
+                'key' => 'brand_display', 'data_type' => 1, 'default' => 'logo',
+                'validation_rules' => ['in:both,logo'],
+            ],
+        ],
         'general' => [
             'logo_name' => [
                 'key' => 'logo_name',
@@ -74,6 +81,7 @@ return [
                 'key' => 'name',
                 'data_type' => 1,    // string,
                 'placeholder' => 'Your Website Name',
+                'validation_rules' => ['string', 'max:80', 'regex:/^[^<>\x00-\x1F]+$/u'],
                 'default' => 'WhatsJet',
                 /* 'validation_rules'   => [
                     'min:0'

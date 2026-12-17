@@ -39,7 +39,7 @@ final class PreviewCache
     {
         return self::remember('configurations', static function () {
             $items = [];
-            foreach (ConfigurationModel::select('name', 'value', 'data_type')->get() as $item) {
+            foreach (ConfigurationModel::select('name', 'value', 'data_type')->whereNotIn('name', Branding::binaryKeys())->get() as $item) {
                 $items[$item->name] = $item->value;
             }
             return $items;

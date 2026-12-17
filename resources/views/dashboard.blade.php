@@ -6,7 +6,7 @@
         : (getAppSettings('cron_setup_done_at') || getAppSettings('cron_setup_using_artisan_at'));
     $setup = route('manage.configuration.read', ['pageType'=>'other']);
     $steps = [
-        [__tr('Business profile'), __tr('Name and branding'), 'store', route('manage.configuration.read', ['pageType'=>'general']), getAppSettings('logo_name') !== configItem('logo_name')],
+        [__tr('Business profile'), __tr('Name and branding'), 'store', route('central.branding'), \App\Support\Branding::custom('logo') || \App\Support\Branding::custom('dark_theme_logo')],
         [__tr('Background jobs'), $useQueue ? __tr('Queue worker') : __tr('Campaign scheduler'), 'clock-3', $setup, $scheduler],
         [__tr('Real-time chat'), __tr('Pusher integration'), 'messages-square', $setup, (bool)getAppSettings('pusher_app_id')],
         [__tr('Vendors'), ($totalVendors ? __tr('Manage accounts') : __tr('Add your first vendor')), 'users', route('central.vendors'), $totalVendors > 0],

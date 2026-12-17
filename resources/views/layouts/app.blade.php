@@ -24,8 +24,10 @@ $currentAppTheme ='';
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title> {!! (isset($title) and $title) ? $title : __tr('Welcome') !!} - {{ getAppSettings('name') }}</title>
-    <!-- Light Theme Favicon -->
-    <link href="{{getAppSettings('favicon_image_url') == asset('imgs/favicon.png') ? asset('imgs/jet/mark.svg') : getAppSettings('favicon_image_url') }}" rel="icon">
+    <link href="{{ getAppSettings($currentAppTheme === 'dark' ? 'dark_theme_favicon_image_url' : 'favicon_image_url') }}" rel="icon">
+    @if($currentAppTheme === 'system_default')
+        <link href="{{ getAppSettings('dark_theme_favicon_image_url') }}" rel="icon" media="(prefers-color-scheme: dark)">
+    @endif
     <!-- Fonts -->
     <link rel="preload" href="{{ asset('static-assets/packages/fontawesome/webfonts/fa-solid-900.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ __yesset('dist/css/interface-fonts.css') }}">
@@ -43,8 +45,6 @@ $currentAppTheme ='';
         <!-- App Theme Change -->
         @if($currentAppTheme=='dark' ) 
         <link rel="stylesheet" href="{{ __yesset('dist/css/dark-theme.css')}}">
-        <!-- Dark Theme Favicon -->
-        <link href="{{getAppSettings('dark_theme_favicon_image_url') == asset('imgs/favicon.png') ? asset('imgs/jet/mark.svg') : getAppSettings('dark_theme_favicon_image_url') }}" rel="icon" media="(prefers-color-scheme: dark)">
         @elseif( $currentAppTheme=='system_default')
         <link rel="stylesheet" href="{{ __yesset('dist/css/dark-theme.css')}}"  media="(prefers-color-scheme: dark)">
         @endif

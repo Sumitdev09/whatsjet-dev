@@ -311,3 +311,13 @@ html:is([data-theme=dark],[lw-theme-mode=dark]) .wj-credit { --wj-credit-bg:#122
 }
 .jet-footer:has(> .wj-credit) { padding-bottom: 0; }
 .jet-footer > .wj-credit { margin-top: 26px; }
+
+/* Keep the full brand legible in headers and use the compact mark in the icon rail. */
+.wj-brand picture{flex:none;line-height:0}
+.wj-brand picture img{object-fit:contain}
+.wj-brand .wj-brand-small{display:none}
+@media(min-width:768px){
+ body:not(.wj-pinned) #sidenav-main .wj-side-brand .wj-brand :is(.wj-brand-main,span){display:none}
+ body:not(.wj-pinned) #sidenav-main .wj-side-brand .wj-brand-small{display:block}
+}
+@media(max-width:480px){.wj-brand .wj-custom-logo{max-width:34vw;max-height:36px}}

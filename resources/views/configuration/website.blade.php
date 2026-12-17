@@ -29,7 +29,8 @@
         <a class="btn btn-primary" href="{{ url('/') }}" target="_blank" rel="noopener">{{ __tr('View homepage') }} ↗</a>
         <a class="btn btn-light" href="{{ route('jet.legal') }}" target="_blank" rel="noopener">{{ __tr('View policies') }} ↗</a>
         <a class="btn btn-light" href="{{ route('manage.configuration.subscription-plans') }}">{{ __tr('Plan prices and limits') }}</a>
-        <a class="btn btn-light" href="{{ route('manage.configuration.read', ['pageType'=>'general']) }}">{{ __tr('Logo and contact form email') }}</a>
+        <a class="btn btn-light" href="{{ route('manage.configuration.read', ['pageType'=>'general']) }}">{{ __tr('Contact form email') }}</a>
+        <a class="btn btn-light" href="{{ route('central.branding') }}">{{ __tr('Name and logo') }}</a>
         <a class="btn btn-light" href="#jetDocuments">{{ __tr('Edit policies') }} ↓</a>
     </div>
     @foreach ($groups as $group => $items)

@@ -13,10 +13,14 @@ $compiler = new BladeCompiler(new Filesystem(), sys_get_temp_dir());
 foreach ([
     'outer-home-3', 'jet/public-nav', 'jet/workflows', 'jet/plans',
     'jet/public-shell', 'jet/hero', 'jet/examples', 'jet/inbox', 'jet/footer', 'jet/credit', 'jet/legal',
-    'configuration/website', 'layouts/navbars/sidebar',
-    'layouts/navbars/navs/auth', 'contact/contact',
+    'configuration/website', 'configuration/general', 'configuration/branding', 'jet/brand', 'layouts/navbars/sidebar',
+    'layouts/navbars/navs/auth', 'contact/contact', 'dashboard', 'layouts/app', 'whatsapp/chat',
 ] as $view) {
     $source = file_get_contents($root . '/resources/views/' . $view . '.blade.php');
+    // Full component registration normally occurs during application boot.
+    if (in_array($view, ['layouts/app', 'whatsapp/chat'], true)) {
+        $compiler->withoutComponentTags();
+    }
     try {
         token_get_all($compiler->compileString($source), TOKEN_PARSE);
     } catch (Throwable $error) {
@@ -25,7 +29,7 @@ foreach ([
 }
 
 // Check the settings schema and policy links before the web server is started.
-foreach (['config/__settings.php', 'routes/web.php'] as $file) {
+foreach (['config/__settings.php', 'routes/web.php', 'app/Support/Branding.php', 'app/Http/Controllers/BrandingController.php'] as $file) {
     token_get_all(file_get_contents($root . '/' . $file), TOKEN_PARSE);
 }
 $documents = \App\Support\JetWebsite::policies();

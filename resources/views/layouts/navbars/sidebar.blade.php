@@ -162,6 +162,11 @@ $currentAppTheme=getUserAppTheme();
                                     {{ __tr('General') }}
                                 </a>
                             </li>
+                            <li class="nav-item {{ request()->routeIs('central.branding') ? 'active' : '' }}">
+                                <a class="nav-link" href="{{ route('central.branding') }}">
+                                    <i class="fa fa-palette"></i> {{ __tr('Branding') }}
+                                </a>
+                            </li>
                             <li class="nav-item {{ request('pageType') == 'website' ? 'active' : '' }}">
                                 <a class="nav-link" href="{{ route('manage.configuration.read', ['pageType' => 'website']) }}">
                                     <i class="fa fa-globe"></i>

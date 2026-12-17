@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BrandingController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Redirect;
@@ -39,6 +40,10 @@ Route::get('/', [
     HomeController::class,
     'homePageView',
 ])->name('landing_page');
+Route::get('/brand-assets/{slot}/{hash}.png', [BrandingController::class, 'image'])
+    ->whereIn('slot', \App\Support\Branding::SLOTS)->where('hash', '[0-9a-f]{64}')
+    ->withoutMiddleware('web')->name('site.brand.asset');
+
 // Stable, public policy URLs with a constrained list of supported documents.
 Route::view('/legal/{policy?}', 'jet.legal')
     ->whereIn('policy', array_keys(\App\Support\JetWebsite::policies()))
@@ -97,6 +102,8 @@ Route::middleware([
                 DashboardController::class,
                 'dashboardView',
             ])->name('central.console');
+            Route::get('/branding', [BrandingController::class, 'edit'])->name('central.branding');
+            Route::post('/branding', [BrandingController::class, 'save'])->name('central.branding.save');
             // Upload Logo
             Route::post('/upload-logo', [
                 MediaController::class,

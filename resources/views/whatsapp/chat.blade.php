@@ -8,7 +8,8 @@
 @push('head')
 {!! __yesset('dist/css/whatsapp-chat.css', true) !!}
 @endpush
-<div x-data="initialMessageData"> 
+<link rel="stylesheet" href="{{ __yesset('dist/css/jet-chat.css') }}">
+<div x-data="initialMessageData" class="wj-inbox">
 {{-- @if ($contact) --}}
 <div class="container-fluid lw-chat-main-container" x-data="{myAssignedUnreadMessagesCount:null,myUnassignedUnreadMessagesCount:null,showUnreadContactsOnly:false,usersUnreadMessagesCounts:{}}">
     <div class="">
@@ -22,23 +23,45 @@
             @endif
             <div id="lwWhatsAppChatWindow"
                 class="card-body lw-whatsapp-chat-window p-sm-4" x-init="$watch('messagePaginatePage', function(value) {window.messagePaginatePage = value;});$watch('contactsPaginatePage', function(value) {window.contactsPaginatePage = value; });" :data-paginate-page="messagePaginatePage" :data-unread-only="showUnreadContactsOnly" :data-search-value="search" :data-contact-uid="contact?._uid">
-                <div class="row" x-cloak x-data="{isContactListOpened:true,isContactCrmBlockOpened:false}">
+                <div class="row" x-cloak x-data="{isContactListOpened:!(contact?._uid),isContactCrmBlockOpened:false}">
                     <div class="col-sm-12 col-md-3 col-lg-3 col-xl-3 mb-4 lw-contact-list-block" x-show="isContactListOpened">
-                        {{-- <h1>{{  __tr('WhatsApp Chat') }}</h1> --}}
-                        {{-- <hr class="my-2"> --}}
-                        <h2 class="lw-contacts-header">{{ __tr('Inbox') }} <span x-show="contact" class="btn btn-light btn-sm float-right d-md-none" @click.prevent="isContactListOpened = false"><i class="fa fa-arrow-left"></i> {{  __tr('Back to Chat') }}</span> </h2>
-                        <nav>
-                            <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                        <div class="wj-inbox-tools">
+                            <h2 class="lw-contacts-header">{{ __tr('Chats') }}</h2>
+                            <button class="wj-chat-icon d-md-none" x-show="contact?._uid" type="button"
+                                @click="isContactListOpened = false" aria-label="{{ __tr('Return to chat') }}">
+                                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                            </button>
+                            @if(hasVendorAccess('manage_contacts'))
+                                <a class="wj-chat-icon wj-start-chat" href="{{ route('vendor.contact.read.list_view') }}"
+                                    aria-label="{{ __tr('Choose a contact to start a chat') }}" title="{{ __tr('Choose a contact to start a chat') }}">
+                                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M10 14l1-4 7-7a2.1 2.1 0 1 1 3 3l-7 7z"/>
+                                    </svg>
+                                </a>
+                            @endif
+                        </div>
+                        <div class="wj-chat-search">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+                            <input x-model="search" @input.debounce.300ms="window.searchValue = $event.target.value; window.searchContacts()"
+                                x-ref="searchField" aria-label="{{ __tr('Search conversations') }}" placeholder="{{ __tr('Search chats') }}" type="search" class="form-control" autocomplete="off">
+                            <button type="button" id="lwShowUnreadOnlyContacts" class="wj-unread-only"
+                                @click="showUnreadContactsOnly = !showUnreadContactsOnly; window.showUnreadContactsOnly = Number(showUnreadContactsOnly); window.searchContacts()"
+                                :aria-pressed="String(showUnreadContactsOnly)" title="{{ __tr('Show unread chats only') }}">
+                                <span></span>{{ __tr('Unread') }}
+                            </button>
+                        </div>
+                        <nav aria-label="{{ __tr('Filter chats by assignment') }}">
+                            <div class="nav nav-tabs" id="nav-tab">
                             @if (isVendorAdmin(getVendorId()) or !hasVendorAccess('assigned_chats_only'))
-                              <a class="nav-link {{ ($assigned ?? null) ? '' : 'active' }}" href="{{ route('vendor.chat_message.contact.view') }}" id="lw-all-contacts-tab"  data-target="#lwAllContactsTab" type="button" role="tab" aria-controls="lwAllContactsTab" aria-selected="true">{{  __tr('All') }} <span x-cloak x-show="unreadMessagesCount" class="badge bg-yellow text-dark badge-white rounded-pill ml-1" x-text="unreadMessagesCount"></span></a>
+                              <a class="nav-link {{ ($assigned ?? null) ? '' : 'active' }}" href="{{ route('vendor.chat_message.contact.view') }}" id="lw-all-contacts-tab"  data-target="#lwAllContactsTab" type="button">{{  __tr('All') }} <span x-cloak x-show="unreadMessagesCount" class="badge bg-yellow text-dark badge-white rounded-pill ml-1" x-text="unreadMessagesCount"></span></a>
                             @endif
                               <a href="{{ route('vendor.chat_message.contact.view', [
                                 'assigned' => 'to-me',
-                              ]) }}" class="nav-link {{ (($assigned ?? null) == 'to-me') ? 'active' : '' }}" id="lw-to-me-tab"  data-target="#lwAssignedToMeTab" type="button" role="tab" aria-controls="lwAssignedToMeTab" aria-selected="false">{{  __tr('Mine') }} <span x-cloak x-show="myAssignedUnreadMessagesCount" class="badge bg-yellow text-dark badge-white rounded-pill ml-1" x-text="myAssignedUnreadMessagesCount"></span></a>
+                              ]) }}" class="nav-link {{ (($assigned ?? null) == 'to-me') ? 'active' : '' }}" id="lw-to-me-tab"  data-target="#lwAssignedToMeTab" type="button">{{  __tr('Mine') }} <span x-cloak x-show="myAssignedUnreadMessagesCount" class="badge bg-yellow text-dark badge-white rounded-pill ml-1" x-text="myAssignedUnreadMessagesCount"></span></a>
                               @if (isVendorAdmin(getVendorId()) or !hasVendorAccess('assigned_chats_only'))
                               <a href="{{ route('vendor.chat_message.contact.view', [
                                 'assigned' => 'unassigned',
-                              ]) }}" class="nav-link {{ ($assigned ?? null) == 'unassigned' ? 'active' : '' }}" id="lw-unassigned-tab"  data-target="#lwUnassignedTab" type="button" role="tab" aria-controls="lwUnassignedTab" aria-selected="false">{{  __tr('Unassigned') }} <span x-cloak x-show="myUnassignedUnreadMessagesCount" class="badge bg-yellow text-dark badge-white rounded-pill ml-1" x-text="myUnassignedUnreadMessagesCount"></span></a>
+                              ]) }}" class="nav-link {{ ($assigned ?? null) == 'unassigned' ? 'active' : '' }}" id="lw-unassigned-tab"  data-target="#lwUnassignedTab" type="button">{{  __tr('Unassigned') }} <span x-cloak x-show="myUnassignedUnreadMessagesCount" class="badge bg-yellow text-dark badge-white rounded-pill ml-1" x-text="myUnassignedUnreadMessagesCount"></span></a>
                              @if(!__isEmpty($vendorMessagingUsers) and ($vendorMessagingUsers->count() > 1))
                              @foreach ($vendorMessagingUsers as $vendorMessagingUser)
                                 @if($vendorMessagingUser->_uid != getUserUID())
@@ -61,7 +84,7 @@
                                  @endif
                                 <a href="{{ route('vendor.chat_message.contact.view', [
                                 'assigned' => $vendorMessagingUser->_id,
-                              ]) }}" class="dropdown-item {{ ($assigned ?? null) == $vendorMessagingUser->_id ? 'active' : '' }}" id="lw-unassigned-tab"  data-target="#lwUnassignedTab" type="button" role="tab" aria-controls="lwUnassignedTab" aria-selected="false"> {{ $vendorMessagingUser->first_name . ' ' . $vendorMessagingUser->last_name }} <span x-cloak x-show="usersUnreadMessagesCounts['{{ $vendorMessagingUser->_uid }}']" class="badge bg-yellow text-dark badge-white rounded-pill ml-1" x-text="usersUnreadMessagesCounts['{{ $vendorMessagingUser->_uid }}']"></span></a>
+                              ]) }}" class="dropdown-item {{ ($assigned ?? null) == $vendorMessagingUser->_id ? 'active' : '' }}"> {{ $vendorMessagingUser->first_name . ' ' . $vendorMessagingUser->last_name }} <span x-cloak x-show="usersUnreadMessagesCounts['{{ $vendorMessagingUser->_uid }}']" class="badge bg-yellow text-dark badge-white rounded-pill ml-1" x-text="usersUnreadMessagesCounts['{{ $vendorMessagingUser->_uid }}']"></span></a>
                               @endif
                                 @endforeach
                                 </div>
@@ -69,26 +92,17 @@
                               @endif
                               @endif
                             @endif
+                            </div>
                           </nav>
                           <div class="tab-content lw-contact-list-header" id="nav-tabContent" x-cloak>
-                            <div class="tab-pane fade show active pl-2" id="lwAllContactsTab" role="tabpanel" aria-labelledby="lw-all-contacts-tab" x-data="{isExpandedLabels:false}">
+                            <div class="tab-pane fade show active pl-2" id="lwAllContactsTab">
                                 @if (isset($allLabels) && count($allLabels) > 0)
-                                <fieldset class="py-0 lw-labels-filter-fieldset">
-                                    <legend class="py-0"><small>
-                                        {{  __tr('Filter by labels') }}
-                                       <sup>
-                                        <a class="" href="#" x-show="!isExpandedLabels" @click="isExpandedLabels = !isExpandedLabels">{{  __tr('Expand') }}</a>
-                                        <a class="" href="#" x-show="isExpandedLabels" @click="isExpandedLabels = !isExpandedLabels">{{  __tr('Collapse') }}</a>
-                                       </sup>
-                                    </small>
-                                    </legend>
-                                <div @click="function(){
-                                    _.defer(function() {
-                                        window.searchContacts();
-                                    });
-                                }" class="btn-group-toggle my-1 lw-labels-selector-box" x-bind:class="isExpandedLabels ? 'lw-expanded-labels' : ''" data-toggle="buttons">
-                                    <label class="btn btn-outline-light btn-sm active">
-                                    <input class="lw-search-labels" type="radio" checked name="selected_label" value="" autocomplete="off"> <i class="fa fa-times ml-0"></i>
+                                <details class="wj-filter-labels">
+                                    <summary>{{ __tr('Filter by label') }} <span class="wj-filter-choice" x-text="labelName"></span></summary>
+                                <div @change="labelName = $event.target.value ? $event.target.closest('label').innerText.trim() : ''; window.searchContacts()"
+                                    class="btn-group-toggle my-1 lw-labels-selector-box lw-expanded-labels">
+                                    <label class="btn btn-outline-light btn-sm">
+                                    <input class="lw-search-labels" aria-label="{{ __tr('Clear label filter') }}" type="radio" checked name="selected_label" value="" autocomplete="off"> <i class="fa fa-times ml-0"></i>
                                   </label>
                                     @foreach($allLabels as $label)
                                     <label style="border-color: {{ $label['text_color'] }}!important;background: {{ $label['bg_color'] }}!important;color: {{ $label['text_color'] }}!important;" class="btn btn-outline-warning btn-sm my-1 lw-contact-list-label-tag">
@@ -96,71 +110,42 @@
                                     </label>
                                      @endforeach
                                 </div>
-                                </fieldset>
+                                </details>
                                 @endif
-                                <div class="form-group m-0 my-2"><label for="lwShowUnreadOnlyContacts"><input data-lw-plugin="lwSwitchery" data-color="orange" data-size="small" x-model="showUnreadContactsOnly" x-init="$watch('showUnreadContactsOnly', function(value) {
-                            window.showUnreadContactsOnly = value;
-                            _.defer(function() {
-                                window.searchContacts();
-                            });
-                        })" class="custom-checkbox" id="lwShowUnreadOnlyContacts" type="checkbox" name="unread_only_contacts" id=""> <span x-show="!showUnreadContactsOnly">{{  __tr('Show all') }}</span><span x-show="showUnreadContactsOnly">{{  __tr('Show unread only') }}</span></label>
-                     <abbr class="float-right" title="{{  __tr('Replies appear here. You can also open a conversation from Contacts.') }}">?</abbr>
-                    </div>
-                            <div class="form-group">
-                                <input x-model="search" x-on:keyup.debounce.500ms="function(value) {
-                                    window.searchValue = this.search;
-                                    window.searchContacts();
-                                }" x-ref="searchField" aria-label="{{ __tr('Search conversations') }}" placeholder="{{ __tr('Search conversations') }}" type="search" class="form-control">
-                            </div>
-
                             <div class="list-group lw-contact-list shadow-lg list-group-flush">
-                            <div class="wj-no-chats" x-show="!Object.keys(contacts || {}).length">
-                                <svg class="ji"><use href="#j-inbox"/></svg>{{ __tr('No conversations here yet') }}
+                            <div class="wj-no-chats" role="status" x-show="!contactsPaginatePage && !Object.values(contacts || {}).some(row => !showUnreadContactsOnly || Number(row.unread_messages_count) > 0)">
+                                <svg class="ji" aria-hidden="true"><use href="#j-inbox"/></svg>
+                                <span x-show="search || labelName">{{ __tr('No matching conversations') }}</span>
+                                <span x-show="!search && !labelName && showUnreadContactsOnly">{{ __tr('You’re all caught up') }}</span>
+                                <span x-show="!search && !labelName && !showUnreadContactsOnly">{{ __tr('New conversations will appear here') }}</span>
                             </div>
-                            <template x-for="contactItem in filteredContacts">
-                                @if (($assigned ?? null))
-                                {{-- <template x-if="contactItem.assigned_users__id == '{{ getUserId() }}'"> --}}
-                                @endif
-                                <a x-show="(contact && contact._uid == contactItem._uid) || (showUnreadContactsOnly && contactItem.unread_messages_count) || !showUnreadContactsOnly" @click.prevent="isContactListOpened = false;contact = {};whatsappMessageLogs=[]" :data-messaged-at="contactItem.last_message?.messaged_at" @click="whatsappMessageLogs = [];messagePaginatePage = 0;contact.__data = {}; appFuncs.resetForm();"
-                                    :class="[(contact && (contact._uid == contactItem._uid)) ? 'lw-contact-list-item-selected' : '']"
+                            <template x-for="contactItem in filteredContacts" :key="contactItem._uid">
+                                <a x-show="!showUnreadContactsOnly || Number(contactItem.unread_messages_count) > 0"
+                                    @click.prevent="isContactListOpened = false; isContactCrmBlockOpened = false; contact = {__data:{}}; whatsappMessageLogs = []; messagePaginatePage = 0; appFuncs.resetForm()"
+                                    :data-messaged-at="contactItem.last_message?.messaged_at"
+                                    :class="{'lw-contact-list-item-selected': contact?._uid === contactItem._uid, 'has-unread': Number(contactItem.unread_messages_count) > 0}"
+                                    :aria-current="contact?._uid === contactItem._uid ? 'true' : null"
                                     :href="__Utils.apiURL('{{ route('vendor.chat_message.contact.view', ['contactUid', 'assigned' => ($assigned ?? '')]) }}',{'contactUid': contactItem._uid})"
                                     class="list-group-item list-group-item-action lw-contact lw-ajax-link-action lw-action-change-url" data-callback="updateContactInfo">
-                                    {{-- d-flex align-items-start --}}
-                                    <div class="ms-2 me-auto w-100 mt-1">
-                                        <div class="float-left">
-                                                <div class="lw-contact-avatar bg-primary text-white text-center align-content-center">
-                                                    <span x-text="contactItem.name_initials"></span>
-                                                </div>
-                                        </div>
-                                        <div class="mt-2">
-                                            <h3>
-                                                <span x-show="contactItem.full_name" x-text="contactItem.full_name"></span>
-                                                <br x-show="contactItem.full_name">
-                                                @if(hasVendorAccess('hide_contact_phone_numbers'))
-                                                    <span x-text="contactItem.wa_id"></span>
-                                                @else
-                                                    <span x-text="__Utils.formatAsLocaleNumber(Number(contactItem.wa_id))"></span>
-                                                @endif
-                                            </h3>
-                                        </div>
-                                    </div>
-                                    <div class="mt-0 p-2" x-show="contactItem.labels && Object.keys(contactItem.labels).length" x-init="contactItem.label_string = ''; contactLabel = {}">
-                                    <template x-for="contactLabel in contactItem.labels">
-                                        <span class="mr-2"><small  x-init="contactItem.label_string = contactItem.label_string + ' ' + contactLabel.title" class="mr-0" x-bind:title="contactLabel.title"><i x-bind:style="'color:'+contactLabel.bg_color+';'" class="fa fa-tag"></i></small> <small x-text="contactLabel.title"></small></span>
-                                    </template>
-                                </div>
-                                <hr class="my-0">
-                                <div class="wj-contact-time small">
-                                        <small class="text-muted lw-last-message-at small"
-                                            x-text="contactItem.last_message?.formatted_message_ago_time"></small>
-                                        <span x-show="contactItem.unread_messages_count"
-                                            class="badge bg-success rounded-pill"
-                                            x-text="contactItem.unread_messages_count"></span>
-                                    </div>
-                                    </a>
-                                @if (($assigned ?? null))
-                                {{-- </template> --}}
-                                @endif
+                                    <span class="lw-contact-avatar" :data-tone="avatarTone(contactItem)" aria-hidden="true" x-text="contactItem.name_initials || '#'"></span>
+                                    <span class="wj-chat-info">
+                                        <span class="wj-chat-line">
+                                            <strong dir="auto" x-text="contactItem.full_name || contactItem.wa_id"></strong>
+                                            <time class="lw-last-message-at" :title="contactItem.last_message?.formatted_message_time"
+                                                  x-text="chatTime(contactItem.last_message)"></time>
+                                        </span>
+                                        <span class="wj-chat-line">
+                                            <span class="wj-snippet" dir="auto" x-text="chatPreview(contactItem.last_message)"></span>
+                                            <span x-show="Number(contactItem.unread_messages_count) > 0" class="wj-chat-count"
+                                                  x-text="contactItem.unread_messages_count"></span>
+                                        </span>
+                                        <span class="wj-chat-labels" x-show="Object.keys(contactItem.labels || {}).length">
+                                            <template x-for="tag in contactItem.labels || []">
+                                                <span :title="tag.title"><i class="fa fa-tag" :style="{color:tag.bg_color}" aria-hidden="true"></i> <span x-text="tag.title"></span></span>
+                                            </template>
+                                        </span>
+                                    </span>
+                                </a>
                             </template>
                             <div class="p-4" x-show="contactsPaginatePage">
                                 <button x-cloak class="btn btn-sm btn-block btn-secondary" @click="loadMoreContacts" ><i class="fa fa-download"></i> {{  __tr('Load More') }}</button>
@@ -169,7 +154,7 @@
                     </div>
                     </div>
                     </div>
-                    <div class="page col-sm-12 col-md-6 col-lg-6 col-xl-6 mb-4" :class="{'wj-no-selection': !contact}" x-cloak>
+                    <div class="page col-sm-12 col-md-6 col-lg-6 col-xl-6 mb-4" :class="{'wj-no-selection': !contact, 'wj-list-open': isContactListOpened}" x-cloak>
                         <div class="wj-inbox-empty" x-show="!contact">
                             <svg class="ji"><use href="#j-messages-square"/></svg>
                             <h2>{{ __tr('Select a conversation') }}</h2>
@@ -184,15 +169,15 @@
                                             <div>
                                                 <template x-if="contact">
                                                 <div class="user-bar">
-                                                    <div class="back d-md-none" @click.prevent="isContactListOpened = true">
-                                                        <i class="fa fa-users"></i>
-                                                    </div>
-                                                    <div class="avatar d-none d-md-inline bg-primary text-white text-center align-content-center">
+                                                    <button type="button" class="wj-chat-icon d-md-none" aria-label="{{ __tr('Back to chats') }}" @click="isContactListOpened = true; isContactCrmBlockOpened = false">
+                                                        <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                                                    </button>
+                                                    <div class="avatar" :data-tone="avatarTone(contact)" aria-hidden="true">
                                                         <span x-text="contact.name_initials"></span>
                                                     </div>
                                                     <div class="name">
                                                         <span><span x-text="contact.full_name"></span>
-                                                            <small> - 
+                                                            <small class="wj-chat-phone" :class="{'wj-only-phone': !contact.full_name}">
                                                                 @if(hasVendorAccess('hide_contact_phone_numbers'))
                                                                     <small x-text="contact.wa_id"></small>
                                                                 @else
@@ -204,7 +189,7 @@
                                                             <span class="status text-success " x-text="directMessageDeliveryWindowOpenedTillMessage"></span>
                                                         </template>
                                                             <template x-if="!isDirectMessageDeliveryWindowOpened">
-                                                            <span class="status text-yellow " title="{{ __tr("As you may not received any response in last 24 hours, your direct message may not get delivered. However you can send template messages.") }}">{{  __tr('You can\'t reply, they needs to reply back to start conversion.') }}</span>
+                                                            <span class="status text-yellow " title="{{ __tr('The 24-hour reply window is closed. Send an approved template to reopen the conversation.') }}">{{ __tr('Reply window closed') }} · <a x-bind:href="__Utils.apiURL('{{ route('vendor.template_message.contact.view', ['contactIdOrUid']) }}', {'contactIdOrUid': contact._uid})">{{ __tr('Send template') }}</a></span>
                                                              </template>
                                                     </div>
                                                     
@@ -213,7 +198,7 @@
                                                         {{-- Whatsapp call button --}}
                                                         @stack('whatsappCallButton')
                                                         {{-- Whatsapp call button --}}
-                                                        <a href="#" class="lw-whatsapp-bar-icon-btn" data-toggle="dropdown" aria-expanded="false">
+                                                        <a href="#" title="{{ __tr('Chat actions') }}" aria-label="{{ __tr('Chat actions') }}" class="lw-whatsapp-bar-icon-btn wj-chat-icon" data-toggle="dropdown" aria-expanded="false">
                                                             <i class="fas fa-ellipsis-v text-white"></i>
                                                         </a>
                                                         <div class="dropdown-menu dropdown-menu-right">
@@ -257,13 +242,13 @@
                                                                 data-method="post" class="dropdown-item lw-ajax-link-action-via-confirm" data-confirm="#lwUnblockContact-template" title="{{ __tr('Unblock') }}" data-callback="appFuncs.modelSuccessCallback" aria-disabled="true"><i class="fa fa-ban"></i> {{ __tr('Unblock') }}</a>
                                                             </template>
                                                         </div>
-                                                        <span class="lw-whatsapp-bar-icon-btn ml-3 d-md-none" @click.prevent="isContactCrmBlockOpened = true"><i class="fa fa-user-tie"></i></span>
+                                                        <button type="button" class="wj-chat-icon wj-show-details" aria-label="{{ __tr('Contact details') }}" :aria-expanded="String(isContactCrmBlockOpened)" @click="isContactCrmBlockOpened = !isContactCrmBlockOpened"><i class="far fa-address-card" aria-hidden="true"></i></button>
                                                     </div>
                                                     </template>
                                                 </div>
                                                 </template>
-                                                <div class="conversation">
-                                                    <div class="conversation-container" id="lwConversionChatContainer">
+                                                <div class="conversation" x-data="{pastLatest:false}">
+                                                    <div class="conversation-container" id="lwConversionChatContainer" x-ref="thread" @scroll.passive="pastLatest = Math.abs($el.scrollTop) > 150">
                                                             <div class="w-100" id="lwEndOfChats">&shy;</div>
                                                             <template x-for="whatsappMessageLogItem in whatsappMessageLogs">
                                                                 <div class="lw-chat-message-item"
@@ -385,9 +370,11 @@
                                                                     </template>
                                                                 </div>
                                                             </template>
-                                                            <div class="w-100 px-4" id="lwEndOfChats">&shy; <button x-cloak x-show="messagePaginatePage" class="btn btn-sm btn-block btn-secondary" @click="loadEarlierMessages" ><i class="fa fa-download"></i> {{  __tr('Load earlier messages') }}</button></div>
+                                                            <div class="w-100 px-4" x-show="messagePaginatePage"><button x-cloak x-show="messagePaginatePage" class="btn btn-sm btn-block btn-secondary" @click="loadEarlierMessages" ><i class="fa fa-download"></i> {{  __tr('Load earlier messages') }}</button></div>
                                                     </div>
-                                                    <template x-if="contact && (!_.isEmpty(contact?.wa_blocked_at))">
+                                                    <button type="button" class="wj-chat-icon wj-to-latest" aria-label="{{ __tr('Jump to latest message') }}"
+                                                    x-show="pastLatest" @click="$refs.thread.scrollTop = 0"><i class="fa fa-chevron-down" aria-hidden="true"></i></button>
+                                                <template x-if="contact && (!_.isEmpty(contact?.wa_blocked_at))">
                                                         <div class="alert alert-light text-center align-content-center">
                                                             <strong class="text-danger" title="{{ __tr('Unblock') }}">{{  __tr('This contact is blocked, ') }}
                                                                 <a data-method="post" 
@@ -406,7 +393,7 @@
                                                         --}}
                                                         <div class="emoji">
                                                         </div>
-                                                        <textarea name="message_body" required class="input-msg lw-input-emoji" placeholder="{{ __tr('Type a message') }}" autocomplete="off" autofocus></textarea>
+                                                        <textarea aria-label="{{ __tr('Message') }}" name="message_body" required class="input-msg lw-input-emoji" placeholder="{{ __tr('Type a message') }}" autocomplete="off"></textarea>
                                                         <template x-if="contact">
                                                           <div class="photo">
                                                         <a title="{!! __tr('Record & Send') !!}" class="lw-ajax-link-action lw-whatsapp-bar-icon-btn" href="#" data-toggle="modal" data-target="#lwSendRecording"><i class="fa fa-microphone text-muted"></i> </a>
@@ -414,7 +401,7 @@
                                                         </template>
                                                         <div class="photo dropup">
                                                             <!-- Default dropup button -->
-                                                            <a href="#" class="lw-whatsapp-bar-icon-btn" data-toggle="dropdown" aria-expanded="false">
+                                                            <a href="#" aria-label="{{ __tr('Attachments and quick replies') }}" class="lw-whatsapp-bar-icon-btn" data-toggle="dropdown" aria-expanded="false">
                                                                 <i class=" fa fa-paperclip text-muted"></i>
                                                             </a>
                                                             <div class="dropdown-menu dropdown-menu-right">
@@ -455,7 +442,7 @@
                                                                 </a>
                                                             </div>
                                                         </div>
-                                                        <button class="send" type="submit">
+                                                        <button class="send" aria-label="{{ __tr('Send message') }}" type="submit">
                                                             <div class="circle pl-2">
                                                                 <svg xmlns="http://www.w3.org/2000/svg" width="1.5em"
                                                                     height="1.5em" viewBox="0 0 24 24">
@@ -478,16 +465,16 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-12 col-md-3 col-lg-3 col-xl-3 mb-4 lw-contact-crm-block" :class="(!contact) ? 'lw-disabled-block-content' : ''" x-show="isContactCrmBlockOpened">
+                    <div class="col-sm-12 col-md-3 col-lg-3 col-xl-3 mb-4 lw-contact-crm-block" :class="(!contact) ? 'lw-disabled-block-content' : ''" :data-open="String(isContactCrmBlockOpened)" x-show="isContactCrmBlockOpened">
                             <div class="row">
                                 <div class="col-12 text-right">
-                                    <span class="btn btn-light btn-sm float-right d-md-none" @click.prevent="isContactCrmBlockOpened = false"><i class="fa fa-arrow-left"></i></span>
+                                    <button type="button" class="wj-chat-icon wj-show-details float-right" aria-label="{{ __tr('Close details') }}" @click="isContactCrmBlockOpened = false"><i class="fa fa-times" aria-hidden="true"></i></button>
                                 </div>
                                 <template x-if="contact">
                                     <fieldset class="col-12 p-2 mt-0">
                                         <legend>{{  __tr('Contact Info') }}</legend>
                                         @if (hasVendorAccess('manage_contacts', 'add_edit_contacts'))
-                                        <div class="text-right mt--3">
+                                        <div class="wj-contact-edit">
                                             <a data-pre-callback="appFuncs.clearContainer" title="{{  __tr('Edit') }}" class="lw-btn btn btn-sm btn-light lw-ajax-link-action" data-response-template="#lwEditContactBody" x-bind:href="__Utils.apiURL('{{ route('vendor.contact.read.update.data', [ 'contactIdOrUid']) }}', {'contactIdOrUid': contact._uid})"  data-toggle="modal" data-target="#lwEditContact"><i class="fa fa-user-edit"></i> {{  __tr('Edit') }}</a>
                                         </div>
                                         @endif
@@ -721,7 +708,7 @@
             messagePaginatePage: 0,
             contactsPaginatePage: 0,
             isDirectMessageDeliveryWindowOpened: {{ $isDirectMessageDeliveryWindowOpened ?: 0 }},
-            directMessageDeliveryWindowOpenedTillMessage: '{{ $directMessageDeliveryWindowOpenedTillMessage }}',
+            directMessageDeliveryWindowOpenedTillMessage: @json($directMessageDeliveryWindowOpenedTillMessage),
             contact:@json($contact),
             isContactDetailsUpdated: false,
             currentlyAssignedUserUid:'{{ $currentlyAssignedUserUid }}',
@@ -729,11 +716,35 @@
             isReplyBotEnable: "{{ $isReplyBotEnable }}",
             search: "",
             search_labels: "",
+            labelName: "",
+            avatarTone(row) {
+                const id = String(row?._uid || row?.full_name || '');
+                return Array.from(id).reduce((n, ch) => (n + ch.charCodeAt(0)) % 5, 0);
+            },
+            chatPreview(message) {
+                if (!message) return '';
+                const text = String(message.message || '').slice(0, 400)
+                    .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                const preview = text || (message.template_message ? @json(__tr('Template message')) : @json(__tr('Message')));
+                return Number(message.is_incoming_message) === 0 && !Number(message.is_system_message)
+                    ? @json(__tr('You')) + ' · ' + preview : preview;
+            },
+            chatTime(message) {
+                if (!message) return '';
+                const date = new Date(message.messaged_at);
+                if (isNaN(date.getTime())) return message.formatted_message_ago_time || '';
+                const today = new Date();
+                if (date.toDateString() === today.toDateString())
+                    return date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                today.setDate(today.getDate() - 1);
+                return date.toDateString() === today.toDateString() ? @json(__tr('Yesterday')) :
+                    date.toLocaleDateString([], {month:'short', day:'numeric'});
+            },
             contacts: {},
             assignedLabelIds: [],
             allLabels: @json($allLabels),
             filteredContacts: function () {
-                return _.reverse(_.sortBy(this.contacts, [function(o) { return o.last_message?.messaged_at; }]));
+                return _.orderBy(this.contacts, [row => row.last_message?.messaged_at || ''], ['desc']);
             },
             labelsElement : function() {
                 // reset the selectize
@@ -822,7 +833,7 @@
     };
     window.contactsPaginatePage = 1;
     window.loadMoreContacts = function(responseData, callbackParams) {
-        __DataRequest.get(inboxUrl("{!! route('vendor.contacts.data.read', ['contactUid', 'page' => '', 'way' => 'append', 'search' => '', 'unread_only' => '', 'assigned' => ($assigned ?? '')]) !!}", {'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'page':'page='+ window.contactsPaginatePage + '&', 'search':'search='+ window.searchValue + '&', 'unread_only':'unread_only='+ window.showUnreadContactsOnly + '&'}),{}, function() {});
+        __DataRequest.get(inboxUrl("{!! route('vendor.contacts.data.read', ['contactUid', 'page' => '', 'way' => 'append', 'search' => '', 'selected_labels' => '', 'unread_only' => '', 'assigned' => ($assigned ?? '')]) !!}", {'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'page':'page='+ window.contactsPaginatePage + '&', 'search':'search='+ encodeURIComponent(window.searchValue) + '&', 'selected_labels':'selected_labels='+ ($('.lw-search-labels:checked').val() || '') + '&', 'unread_only':'unread_only='+ window.showUnreadContactsOnly + '&'}),{}, function() {});
     };
     window.searchContacts = function(responseData, callbackParams) {
         // / Find all checked inputs and retrieve their values
@@ -832,7 +843,7 @@
         __DataRequest.updateModels({
             contactsPaginatePage: 1,
         });
-        __DataRequest.get(inboxUrl("{!! route('vendor.contacts.data.read', ['contactUid', 'page' => '', 'way' => '', 'search' => '','selected_labels' => '', 'unread_only' => '', 'assigned' => ($assigned ?? '')]) !!}", {'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'page':'page='+ window.contactsPaginatePage + '&', 'search':'search='+ window.searchValue + '&','selected_labels':'selected_labels='+ selectedLabels + '&', 'unread_only':'unread_only='+ window.showUnreadContactsOnly + '&'}),{}, function() {});
+        __DataRequest.get(inboxUrl("{!! route('vendor.contacts.data.read', ['contactUid', 'page' => '', 'way' => '', 'search' => '','selected_labels' => '', 'unread_only' => '', 'assigned' => ($assigned ?? '')]) !!}", {'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'page':'page='+ window.contactsPaginatePage + '&', 'search':'search='+ encodeURIComponent(window.searchValue) + '&','selected_labels':'selected_labels='+ selectedLabels + '&', 'unread_only':'unread_only='+ window.showUnreadContactsOnly + '&'}),{}, function() {});
     };
     window.updateContactList = function(responseData, callbackParams) {
         __DataRequest.get(inboxUrl("{!! route('vendor.contacts.data.read', ['contactUid', 'page' => '', 'assigned' => ($assigned ?? '')]) !!}", {'contactUid': $('#lwWhatsAppChatWindow').attr('data-contact-uid'),'page':'page='+ window.contactsPaginatePage + '&'}),{}, function() {});
