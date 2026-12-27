@@ -33,3 +33,8 @@ Thumbs.db
 # Unix socket, logs and disposable PostgreSQL cluster
 /.whatsjet-local/
 /WhatsJet-Lovable.zip
+
+# Machine-specific VPS settings and private backups
+/.env.vps*
+/vps-backups/
+__pycache__/

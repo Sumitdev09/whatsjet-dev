@@ -1,44 +1,46 @@
-# Isolated development only. The database is not exposed on the host.
+# Production stack. Run python3 vps.py install before first use.
+name: whatsjet-vps
 services:
-  db:
-    image: mariadb:11.8
-    environment:
-      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
-      MARIADB_DATABASE: whatsjet
-      MARIADB_USER: whatsjet
-      MARIADB_PASSWORD: ${WHATSJET_DEV_PASSWORD:?Run bash bin/dev first}
-    volumes:
-      - database:/var/lib/mysql
-      - ./database/data-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-    healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-      interval: 5s
-      timeout: 5s
-      retries: 36
-      start_period: 15s
   app:
-    build: .devcontainer
-    user: "${DEV_UID:-1000}:${DEV_GID:-1000}"
-    working_dir: /workspace
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    stop_grace_period: 100s
+    environment:
+      APP_URL: https://${WJ_DOMAIN:?Run python3 vps.py install}
+      WHATSJET_VPS: ${WJ_DATABASE:?Run python3 vps.py install}
+    volumes:
+      - state:/var/lib/whatsjet
+    healthcheck:
+      test: ["CMD", "php", "deploy/ready.php"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 50s
+    logging: &log
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
     depends_on:
-      db:
+      app:
         condition: service_healthy
     environment:
-      HOME: /tmp
-      COMPOSER_HOME: /tmp/composer
-      DB_HOST: db
-      DB_PORT: 3306
-      DB_DATABASE: whatsjet
-      DB_USERNAME: whatsjet
-      DB_PASSWORD: ${WHATSJET_DEV_PASSWORD:?Run bash bin/dev first}
-      APP_URL: http://127.0.0.1:8088
-      MAIL_MAILER: log
-      APP_ENV: local
-      APP_DEBUG: "false"
-    volumes:
-      - .:/workspace
+      WJ_DOMAIN: ${WJ_DOMAIN:?Run python3 vps.py install}
+      # Use Docker's private service network for the local Apache upstream.
+      NO_PROXY: "app,localhost,127.0.0.1,::1"
+      no_proxy: "app,localhost,127.0.0.1,::1"
     ports:
-      - "127.0.0.1:8088:8088"
-    command: ["bash", "-ec", "bash bin/prepare && exec php artisan serve --host=0.0.0.0 --port=8088 --tries=1 --no-reload"]
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls:/data
+      - caddy_config:/config
+    logging: *log
 volumes:
-  database:
+  state:
+  tls:
+  caddy_config:

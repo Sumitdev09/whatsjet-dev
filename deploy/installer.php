@@ -29,6 +29,16 @@ function sessionSettings(string $uri): array
 
 function dbConnection(array $settings, string $role, string $password): PDO
 {
+    if (getenv('WHATSJET_VPS') === 'local') {
+        if ($settings['host'] !== 'db' || $settings['ref'] !== '') {
+            throw new RuntimeException('This volume belongs to a different database mode.');
+        }
+        return new PDO('pgsql:host=db;port=5432;dbname=postgres;sslmode=disable;connect_timeout=12',
+            $role, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    }
+    if ($settings['ref'] === '') {
+        throw new RuntimeException('An isolated local database is required for this volume.');
+    }
     $dsn = 'pgsql:host='.$settings['host'].';port=5432;dbname=postgres;sslmode=require;connect_timeout=12';
     return new PDO($dsn, $role.'.'.$settings['ref'], $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 }
@@ -101,11 +111,14 @@ function saveFile(string $path, string $content): void
     }
 }
 
-function provision(string $folder, string $appUrl, callable $connection): void
+function provision(string $folder, string $appUrl, callable $connection, bool $install = false): void
 {
     umask(0077);
     if (!preg_match('~^https://[a-z0-9.-]+$~iD', $appUrl)) {
         throw new RuntimeException('Set APP_URL to the HTTPS origin of the application.');
+    }
+    if (getenv('WHATSJET_VPS') && getenv('WHATSJET_FREE_PREVIEW')) {
+        throw new RuntimeException('Cannot mix VPS and Render modes.');
     }
     if (getenv('WHATSJET_FREE_PREVIEW') === '1') {
         require_once __DIR__.'/free.php';
@@ -117,7 +130,12 @@ function provision(string $folder, string $appUrl, callable $connection): void
     if (is_file($path)) {
         $settings = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
     } else {
-        $target = sessionSettings((string) getenv('SUPABASE_SESSION_URI'));
+        if (getenv('WHATSJET_VPS') && !$install) {
+            throw new RuntimeException('VPS installation missing. Restore the original volume or run the first-time installer.');
+        }
+        $target = getenv('WHATSJET_VPS') === 'local'
+            ? ['host' => 'db', 'ref' => '']
+            : sessionSettings((string) getenv('SUPABASE_SESSION_URI'));
         if (is_file($pending)) {
             $settings = json_decode(file_get_contents($pending), true, flags: JSON_THROW_ON_ERROR);
             if ($target['host'] !== $settings['host'] || $target['ref'] !== $settings['ref']) {
@@ -176,13 +194,14 @@ function provision(string $folder, string $appUrl, callable $connection): void
 
 function writeRuntime(string $folder, string $appUrl, array $settings, bool $preview = false): void
 {
+    $local = getenv('WHATSJET_VPS') === 'local';
     $env = [
         'APP_NAME' => 'WhatsJet', 'APP_ENV' => 'production', 'APP_DEBUG' => 'false',
         'APP_URL' => $appUrl, 'APP_KEY' => $settings['key'], 'FORCE_HTTPS' => 'true',
         'SESSION_SECURE_COOKIE' => 'true', 'SESSION_DRIVER' => $preview ? 'preview' : 'file', 'CACHE_STORE' => 'file',
         'DB_CONNECTION' => 'pgsql', 'DB_HOST' => $settings['host'], 'DB_SCHEMA' => 'whatsjet',
-        'DB_PORT' => '5432', 'DB_SSLMODE' => 'require', 'DB_DATABASE' => 'postgres',
-        'DB_USERNAME' => 'whatsjet_app.'.$settings['ref'], 'DB_PASSWORD' => $settings['password'],
+        'DB_PORT' => '5432', 'DB_SSLMODE' => $local ? 'disable' : 'require', 'DB_DATABASE' => 'postgres',
+        'DB_USERNAME' => $local ? 'whatsjet_app' : 'whatsjet_app.'.$settings['ref'], 'DB_PASSWORD' => $settings['password'],
         'QUEUE_CONNECTION' => 'database', 'MAIL_MAILER' => 'log', 'LOG_CHANNEL' => 'stderr', 'LOG_LEVEL' => 'warning',
     ];
     $content = '';

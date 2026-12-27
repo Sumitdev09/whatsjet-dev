@@ -13,7 +13,7 @@ if [[ ! -s .env.docker-local ]]; then
 fi
 export DEV_UID="$(id -u)" DEV_GID="$(id -g)"
 unset WHATSJET_DEV_PASSWORD
-compose=(docker compose --env-file .env.docker-local)
+compose=(docker compose -f compose.dev.yaml --env-file .env.docker-local)
 case "${1:-start}" in
   start) "${compose[@]}" up --build -d --wait db
          "${compose[@]}" up --build -d app

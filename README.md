@@ -1,83 +1,66 @@
-# WhatsJet 7.2.5
+# WhatsJet for Oracle Cloud and Linux VPS
 
-Independent development copy of the LivelyWorks WhatsJet release. The application runs on Laravel 12 and ships with compiled browser assets. Use requires a valid LivelyWorks license. Preserve the original copyright notices. Public access does not grant an additional software license.
+This separate **oracle-vps** edition is based on WhatsJet 7.2.5 at [2c64ab4](https://github.com/Sumitdev09/whatsjet-dev/commit/2c64ab4bd0f4f841dba503252d14c3a8950e0b6f). It keeps the Laravel app, green theme, mobile layouts, inbox and branding controls. A new installation starts with a new administrator and no customer records.
 
-## Free preview with Supabase
+## Quick start
 
-[Preview on Render Free](docs/RENDER-FREE.md) using the Blueprint path `render-free.yaml`. This single web service sleeps when idle. Keep the generated deployment key safe. Local files are temporary.
+Use a fresh **Ubuntu 24.04 LTS** VM with a public IP. Choose ARM64 or x86-64. For a small installation, allow at least 2 GB RAM and 15 GB free disk space for the build and initial data. On Oracle, check that the VM, disk and IP fit your free allowance before provisioning.
 
-## Launch the original app with Supabase and a paid disk
+1. Point a DNS A record such as `app.example.com` to the VM's public IP. Only publish an AAAA record if IPv6 works. Allow incoming TCP **80** and **443** in the cloud firewall and VM firewall. On Oracle, check the subnet security list or network security group and the VM's own firewall. Restrict SSH to your IP. Keep ports 5432 and 10000 closed to the public.
+2. SSH into the VM and get the code. If you uploaded and extracted the ZIP, change into the folder containing `install.sh` and skip the download commands.
 
-**[Start the guided setup](docs/LAUNCH.md)** · [Deploy to Render](https://render.com/deploy?repo=https://github.com/Sumitdev09/whatsjet-dev)
+   ~~~bash
+   sudo apt-get update
+   sudo apt-get install -y git
+   git clone --single-branch --branch oracle-vps https://github.com/Sumitdev09/whatsjet-dev.git whatsjet-vps
+   cd whatsjet-vps
+   ~~~
 
-Use a new Supabase project. Render runs PHP and sets up the database, keys, first administrator, background jobs and persistent storage on first startup. Render charges for this configuration. You can review the price before deploying. No Lovable rebuild, terminal or SQL editor is needed.
+3. Run **one** installer. The simplest option creates a separate PostgreSQL 17 database on this VM automatically.
 
-## Other ways to work with the code
+   ~~~bash
+   sudo bash install.sh
+   ~~~
 
-- **Keep the Laravel application and use Supabase** — Follow [the PostgreSQL guide](docs/SUPABASE.md). For a private local preview open [Codespaces](https://codespaces.new/Sumitdev09/whatsjet-dev), run `bash bin/codespace`, then run `php artisan whatsjet:activate-admin` in another terminal. Open port 8088 at `/auth/login`. This preview uses a local database.
-- **Migrate into Lovable** — Download [the migration ZIP](https://raw.githubusercontent.com/Sumitdev09/whatsjet-dev/downloads/WhatsJet-Lovable.zip), read [the import guide](docs/LOVABLE.md), and use [the prompt](docs/LOVABLE-PROMPT.txt). Lovable rebuilds the application. Verify the result against the [acceptance plan](docs/migration/ACCEPTANCE.md).
-- **Run the original database type** — Use the manual MySQL instructions below or run `bash bin/dev` in a fresh Linux checkout with Docker Compose v2 and OpenSSL. Run `bash bin/dev logs` until the server is ready, then `bash bin/dev admin`. Open http://127.0.0.1:8088/auth/login and stop with `bash bin/dev stop`. Keep the generated local environment files with the database volume. Use separate checkouts for the two local development stacks.
+   To keep the database on Supabase instead, create a **new, empty** [Supabase project](https://supabase.com/dashboard/new). Choose **Connect → Session pooler** and copy the PostgreSQL URI on port 5432. Run the following command on your VM. Paste the URI and the new database password at the hidden prompts. The web dashboard link cannot serve as a database URI.
 
-GitHub stores the source. A live deployment also requires a PHP host, HTTPS, persistent storage, workers and server-side provider credentials. Never commit real keys or database exports.
+   ~~~bash
+   sudo bash install.sh --supabase
+   ~~~
 
-## Repository layout
+4. Enter the domain, administrator email and a new password at the prompts. The first Docker build can take several minutes. If TLS certificate issuance is still pending, run `sudo python3 vps.py status` after DNS settles.
+5. Visit `https://YOUR-DOMAIN/auth/login`. Sign in with that email and password. Complete vendor product registration for this hostname if prompted. Open **Configurations → Branding** for your name and logo. Review **Website & policies** and plan prices before accepting customers.
 
-| Path | Contents |
+Use a valid LivelyWorks license for the new deployment. Confirm domain and white-label rights with the seller.
+
+## What runs on the server
+
+- The script installs Python 3, Docker Engine and Compose v2 if missing on Ubuntu 24.04. On another Linux distribution, install them yourself first. Use a VM where ports 80 and 443 are free.
+- Apache runs PHP 8.4 with the locked application dependencies. Caddy handles public HTTPS. Supervisor runs the scheduler and queue worker. No additional cron entry is needed.
+- The installer creates the private `whatsjet` schema and application role. It refuses to overwrite an existing WhatsJet installation. Supabase mode uses TLS and a session pooler. Keep the schema out of the Data API. Laravel manages user accounts.
+- Docker volumes keep application keys, uploads and sessions across restarts. The local PostgreSQL option uses its own data volume. The running web app uses a limited database role.
+
+## Before inviting customers
+
+Your Render service and data stay separate. Old brand settings, uploads, users, contacts, custom text, provider credentials and messages are installation data. They are not copied. Set up email delivery, WhatsApp Business, Meta webhooks and any payments or real-time chat services you use. Use the new HTTPS hostname for provider callback URLs. Test each integration with test accounts before sending real messages or accepting payments.
+
+## Maintenance
+
+Run these commands in the same project folder.
+
+| Task | Command |
 | --- | --- |
-| `app/Yantrana/` | WhatsJet components, helpers and Laraware code |
-| `config/`, `routes/` | Application settings, HTTP routes and console commands |
-| `resources/` | Blade templates, JavaScript sources and translations |
-| `public/` | Web root, entry point and bundled assets |
-| `database/data-schema.sql` | Fresh database schema with country and role data and an inactive administrator |
-| `docs/Upgrade-Guides/` | Original, version-specific upgrade notes and SQL files |
-| `storage/`, `public/media-storage/` | Local runtime files and uploads |
+| Check containers and HTTPS | `sudo python3 vps.py status` |
+| View recent logs locally | `sudo python3 vps.py logs` |
+| Stop without deleting data | `sudo python3 vps.py stop` |
+| Start an installed copy | `sudo python3 vps.py start` |
+| Create a private backup | `sudo python3 vps.py backup` |
+| Rebuild after reviewing updates | `git pull --ff-only` then `sudo python3 vps.py update` |
 
-## Fresh local installation with MySQL or MariaDB
+Keep `.env.vps` and `vps-backups` private. Use a clean GitHub ZIP for sharing code. Back up while the site is quiet and before updates. Encrypt backups, store them off the VM and test restoring to another machine. The backup contains keys, uploads and settings. Local database mode also includes a PostgreSQL dump and role definitions. In Supabase mode, back up the hosted database separately. Never run `docker compose down -v` on a site you intend to keep.
 
-Use 64-bit PHP 8.2 or later within PHP 8, Composer 2, OpenSSL and MySQL or MariaDB. Enable PDO MySQL, BCMath, cURL, fileinfo, GD, intl, mbstring, OpenSSL, XML and ZIP. The setup below uses a POSIX shell. Point the web server only at `public/`.
+If setup stops, correct the reported issue and retry the same command in the same folder. After the admin was created, use `sudo python3 vps.py start`. Check DNS, both firewalls, Caddy logs and the system clock if HTTPS fails. A new machine needs the matching application keys, data volume and database backup to recover an old installation.
 
-1. From a fresh checkout, create local settings and a unique RSA form key. Skip key generation when restoring an existing installation. Keep keys in a secure backup.
+## Development
 
-   ```sh
-   cp .env.example .env
-   (umask 077 && test ! -e storage/whatsjet-form.key && openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out storage/whatsjet-form.key)
-   composer install --no-scripts
-   composer check-platform-reqs
-   ```
-
-2. Create an **empty** database and a dedicated user with access to it. Set the database credentials and application URL in `.env`. Import the schema once, replacing the example username and database name as needed. The application reads its settings from the database during startup.
-
-   ```sh
-   mysql -h 127.0.0.1 -u whatsjet -p whatsjet < database/data-schema.sql
-   ```
-
-3. Ensure PHP can write to `storage/`, `bootstrap/cache/` and `public/media-storage/`. Generate the Laravel application key once, discover the packages and activate the initial administrator from an interactive terminal.
-
-   ```sh
-   php artisan key:generate
-   php artisan package:discover
-   php artisan whatsjet:activate-admin
-   php artisan serve --host=127.0.0.1 --port=8000
-   ```
-
-4. Open [the local application](http://127.0.0.1:8000) and sign in with the email and password entered during activation. The activation command only works on the uninitialized administrator row. Configure licensing, mail, WhatsApp credentials and any required workers or scheduled tasks according to your licensed deployment. The sample settings log outgoing mail locally.
-
-## Import and maintenance notes
-
-- The repository contains the unpacked application. The original ZIPs, nested Git pointers, generated caches, `.env` and installed `vendor/` tree are excluded. The supplied JavaScript and CSS are already built.
-- The original release had no lockfile. `composer.lock` records the 170 package versions and references reconstructed from its `vendor/composer/installed.json`. If an upstream archive is unavailable, restore `vendor/` from the licensed 7.2.5 `source.zip` and run `composer install --no-scripts` to refresh autoloading. Review dependencies before production use, including the abandoned `box/spout` package.
-- The shared form private key and default administrator credentials have been removed. The server now reads the local RSA key and passes its public key to the browser. When restoring, retain the original Laravel application key, use a matching form key for all app servers and update mobile clients that embed the public key.
-- Back up existing installations before upgrades. Do not import the fresh schema over live data or run historical upgrade scripts on a fresh install. Review each applicable guide and preserve local configuration, keys, translations, uploads and custom changes.
-- For deployment use HTTPS, set `APP_ENV=production`, turn debugging off and configure mail delivery. Keep secrets, database exports and runtime files outside Git.
-
-## Smoke checks
-
-On an isolated test database with the schema imported, run the following checks.
-
-```sh
-php artisan view:cache
-php vendor/bin/phpunit tests/Unit tests/Feature/ExampleTest.php
-php artisan view:clear
-```
-
-Use a disposable database for the full suite. Some of the bundled Laravel feature tests use `RefreshDatabase`, which can drop tables.
+The root Compose stack is the VPS stack. The local MariaDB sandbox now uses `compose.dev.yaml` through `bash bin/dev`. Use another checkout for development. The [original documentation](README-original.md) is retained for reference. Its other hosting instructions do not apply to this VPS installation. AI coding tools can edit this source. Deployment requires a server that supports Docker and long-running processes.
