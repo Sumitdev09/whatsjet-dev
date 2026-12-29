@@ -1,19 +1,8 @@
-<!-- Top navbar -->
-<nav class="navbar navbar-top navbar-expand-md navbar-dark d-md-flex d-none" id="navbar-main">
+{{-- Section navigation stays inside the workspace, leaving the host sidebar free. --}}
+<header class="navbar navbar-top navbar-expand-md" id="navbar-main">
     <div class="container-fluid">
-        <div class="wj-titlebar">
-            <button type="button" id="wjPin" aria-controls="sidenav-main" aria-expanded="false" title="{{ __tr('Toggle sidebar') }}" aria-label="{{ __tr('Toggle sidebar') }}"><svg class="ji"><use href="#j-panel-left-open"/></svg></button>
-            <a href="{{ route('home') }}">
-                @if(hasVendorAccess() or hasVendorUserAccess())
-                    {{ getVendorSettings('title') }}
-                @else
-                    {{ getAppSettings('name') }}
-                @endif
-            </a>
-            <svg class="ji"><use href="#j-chevron-right"/></svg>
-            <strong>{{ hasCentralAccess() ? __tr('Admin console') : __tr('Workspace') }}</strong>
-        </div>
-        <button type="button" id="wjFind"><svg class="ji"><use href="#j-search"/></svg><span>{{ __tr('Search workspace') }}</span><kbd>Ctrl K</kbd></button>
+        @include('jet.mobile-nav')
+        <button type="button" id="wjFind" aria-label="{{ __tr('Search workspace') }}" aria-controls="wjDirectory" aria-haspopup="dialog"><svg class="ji"><use href="#j-search"/></svg><span>{{ __tr('Search workspace') }}</span><kbd>Ctrl K</kbd></button>
         <!-- User -->
         <ul class="navbar-nav align-items-center d-none d-md-flex">
             @if(session('loggedByVendor') or session('loggedBySuperAdmin'))
@@ -51,8 +40,7 @@
                 </div>
               </li>
             @endif
-              </li>
-             <!--theme change -->
+            <!--theme change -->
              @if(getAppSettings('allow_to_change_theme'))
              <li class="nav-item">
                 @include('layouts.navbars.app-theme')
@@ -68,7 +56,7 @@
             @include('layouts.navbars.locale-menu')
           </li>
             <li class="nav-item dropdown">
-                <a class="nav-link pr-0 dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <a class="nav-link pr-0 dropdown-toggle" href="#" aria-label="{{ __tr('My Profile') }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                      <span class="wj-initials">{{ mb_strtoupper(mb_substr(getUserAuthInfo('profile.first_name'), 0, 1).mb_substr(getUserAuthInfo('profile.last_name'), 0, 1)) }}</span><span class="wj-account-name">{{ getUserAuthInfo('profile.full_name') }}</span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-arrow dropdown-menu-right">
@@ -104,7 +92,7 @@
             </li>
         </ul>
     </div>
-</nav>
+</header>
 <dialog id="wjDirectory" aria-label="{{ __tr('Search workspace') }}">
     <div class="wj-findbar"><svg class="ji"><use href="#j-search"/></svg>
         <input type="search" autocomplete="off" placeholder="{{ __tr('Find a page or setting') }}" aria-label="{{ __tr('Find a page or setting') }}">

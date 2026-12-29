@@ -4,24 +4,29 @@
 $currentAppTheme=getUserAppTheme();
 @endphp
 
-<nav class="navbar navbar-vertical fixed-left navbar-expand-md navbar-light bg-white lw-sidebar-container"
-    id="sidenav-main">
-    <div class="container-fluid">
-        <span>
-            <!-- Toggler -->
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#sidenav-collapse-main"
-                aria-controls="sidenav-main" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span><span class="fa fa-bars d-none"></span>
-            </button>
+<nav id="sidenav-main" class="navbar navbar-light wj-menu-panel" aria-label="{{ __tr('More') }}" hidden>
+    <div class="wj-menu-heading">
+        <a class="wj-side-brand" href="{{ url('/') }}" aria-label="{{ getAppSettings('name') }}">@include('jet.brand')</a>
+        <div class="wj-module-name">
+            <a href="{{ route('home') }}">
+                @if(hasVendorAccess() or hasVendorUserAccess())
+                    {{ getVendorSettings('title') }}
+                @else
+                    {{ getAppSettings('name') }}
+                @endif
+            </a>
+
+            <strong>{{ hasCentralAccess() ? __tr('Admin console') : __tr('Workspace') }}</strong>
+        </div>
+        <button type="button" id="wjMenuClose" aria-label="{{ __tr('Close') }}"><svg class="ji" aria-hidden="true"><use href="#j-x"/></svg></button>
+    </div>
+    <!-- User -->
+        <ul class="nav align-items-center d-md-none wj-panel-actions">
+            <li class="nav-item">
             <button type="button" id="wjPhoneSearch" aria-label="{{ __tr('Search workspace') }}" aria-haspopup="dialog" aria-controls="wjDirectory" hidden>
                 <svg class="ji" aria-hidden="true"><use href="#j-search"/></svg>
             </button>
-            <!-- Brand -->
-            <a class="navbar-brand wj-side-brand" href="{{ url('/') }}">@include('jet.brand')</a>
-        </span>
-        <!-- User -->
-        <ul class="nav align-items-center d-md-none">
-            <!--theme change -->
+        </li>
             @if(getAppSettings('allow_to_change_theme'))
             <li class="nav-item">
                 @include('layouts.navbars.app-theme')
@@ -32,7 +37,7 @@ $currentAppTheme=getUserAppTheme();
                 @include('layouts.navbars.locale-menu')
             </li>
             <li class="nav-item dropdown">
-                <a class="nav-link" href="#" role="button" data-toggle="dropdown" aria-haspopup="true"
+                <a class="nav-link" href="#" aria-label="{{ __tr('My profile') }}" role="button" data-toggle="dropdown" aria-haspopup="true"
                     aria-expanded="false">
                     <div class="media align-items-center">
                         <span class="avatar avatar-sm rounded-circle">
@@ -70,25 +75,8 @@ $currentAppTheme=getUserAppTheme();
                 </div>
             </li>
         </ul>
-        <!-- Collapse -->
-        <div class="collapse navbar-collapse" id="sidenav-collapse-main">
-            <!-- Collapse header -->
-            <div class="navbar-collapse-header d-md-none">
-                <div class="row">
-                    <div class="col-6 collapse-brand">
-                        <a href="{{ url('/') }}">@include('jet.brand')</a>
-                    </div>
-                    <div class="col-6 collapse-close">
-                        <button type="button" class="navbar-toggler" data-toggle="collapse"
-                            data-target="#sidenav-collapse-main" aria-controls="sidenav-main" aria-expanded="false"
-                            aria-label="Toggle sidenav">
-                            <span></span>
-                            <span></span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <!-- Navigation -->
+    <div id="sidenav-collapse-main">
+        <!-- Navigation -->
             <ul class="navbar-nav">
                 @if (hasCentralAccess())
                 <li class="nav-item">
@@ -434,10 +422,8 @@ $currentAppTheme=getUserAppTheme();
                 @endif
                 @endif
             </ul>
-        </div>
     </div>
 </nav>
-@include('jet.mobile-nav')
 @if ((hasVendorAccess() or hasVendorUserAccess()) and !getVendorSettings('current_phone_number_number'))
     @include('jet.qr-setup')
 @endif

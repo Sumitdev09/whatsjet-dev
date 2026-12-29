@@ -114,13 +114,13 @@
     document.getElementById('wjPeriodCount').textContent=total.toLocaleString();
     document.querySelector('.wj-empty-chart').hidden=total>0;
     if(chart) chart.destroy();
-    const colors=getComputedStyle(document.documentElement);
+    const colors=getComputedStyle(canvas);
     const ticks={color:colors.getPropertyValue('--quiet'),font:{size:11},padding:9,maxRotation:0};
     chart=new Chart(canvas.getContext('2d'),{
       type:'line',
       data:{labels:months.slice(-span),datasets:[{
         label:@json(__tr('New vendors')),data:values,tension:0.28,pointRadius:total?3:0,
-        borderWidth:2.5,borderColor:'#68bb0c',backgroundColor:'#91e82925',fill:true,
+        borderWidth:2.5,borderColor:'#31945e',backgroundColor:'#42bd7820',pointHoverRadius:5,fill:true,
       }]},
       options:{responsive:true,maintainAspectRatio:false,animation:false,
         plugins:{legend:{display:false}},interaction:{intersect:false,mode:'index'},

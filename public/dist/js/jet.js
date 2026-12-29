@@ -59,67 +59,59 @@ document.querySelectorAll('.wj-reveal').forEach(toggle=>toggle.addEventListener(
   const rail=document.getElementById('sidenav-main');
   const directory=document.getElementById('wjDirectory');
   if(!rail || !directory)return;
-  const pin=document.getElementById('wjPin');
-  const desktop = window.matchMedia('(min-width: 768px)');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const isExpanded = () => document.body.classList.contains('wj-pinned');
-  let layoutTimer;
+  const more = document.getElementById('wjPhoneMore');
+  const bar = document.getElementById('navbar-main');
+  const close = document.getElementById('wjMenuClose');
+  if (!more || !bar || !close) return;
 
-  function fitWorkspace() {
-    clearTimeout(layoutTimer);
-    const $ = window.jQuery;
-    if ($?.fn.dataTable) {
-      document.querySelectorAll('.main-content table.dataTable').forEach(table => {
-        if (!table.offsetWidth || !$.fn.dataTable.isDataTable(table)) return;
-        const api = $(table).DataTable();
-        api.columns.adjust();
-        api.responsive?.recalc?.();
-      });
-    }
-    // Existing chart and flow canvases listen for resize rather than container changes.
-    window.dispatchEvent(new Event('resize'));
+  // Keep the panel inside the module's own width, even beside a host sidebar.
+  function positionMenu() {
+    if (rail.hidden) return;
+    const area = bar.getBoundingClientRect();
+    const anchor = more.getBoundingClientRect();
+    const left = Math.max(0, area.left) + 8;
+    const right = Math.min(document.documentElement.clientWidth, area.right) - 8;
+    const top = Math.max(6, area.bottom + 6);
+    const width = Math.max(0, right - left);
+    const size = width < 480 ? width : Math.min(360, width);
+    const edge = getComputedStyle(bar).direction === 'rtl' ? anchor.right - size : anchor.left;
+    rail.style.setProperty('--menu-x', Math.max(left, Math.min(right - size, edge)) + 'px');
+    rail.style.setProperty('--menu-top', top + 'px');
+    rail.style.setProperty('--menu-w', size + 'px');
   }
-  function pinRail(open, remember = true) {
-    document.body.classList.toggle('wj-pinned', open);
-    pin.setAttribute('aria-expanded', String(open));
-    pin.querySelector('use')?.setAttribute('href', open ? '#j-panel-left-close' : '#j-panel-left-open');
-    if (!remember) return;
-    try {
-      if (localStorage.getItem('wj:prefs:v1') === 'allow') {
-        localStorage.setItem('wj:expanded', open ? '1' : '0');
-      }
-    } catch {}
-    clearTimeout(layoutTimer);
-    layoutTimer = setTimeout(fitWorkspace, reduced.matches ? 0 : 330);
+  function dismissMenu(restore = false) {
+    if (rail.hidden) return;
+    rail.hidden = true;
+    more.setAttribute('aria-expanded', 'false');
+    if (restore) more.focus({preventScroll:true});
   }
-  let saved = false;
-  try {
-    if (localStorage.getItem('wj:prefs:v1') === 'allow') {
-      saved = localStorage.getItem('wj:expanded') === '1';
-    } else {
-      localStorage.removeItem('wj:expanded');
-    }
-  } catch {}
-  pinRail(saved, false);
-  requestAnimationFrame(() => document.body.classList.add('wj-rail-ready'));
-  pin.onclick = () => pinRail(!isExpanded());
-  rail.addEventListener('click', event => {
-    if (!desktop.matches || isExpanded()) return;
-    const trigger = event.target.closest('.navbar-nav a[data-toggle="collapse"]');
-    if (!trigger) return;
-    // A remembered sub-menu may already be open inside the collapsed rail.
-    if (trigger.nextElementSibling?.classList.contains('show')) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-    pinRail(true);
-  }, true);
-  document.addEventListener('keydown', event => {
-    if (!desktop.matches || !isExpanded() || event.key !== 'Escape' || directory.open) return;
-    if (!rail.contains(event.target) && !pin.contains(event.target)) return;
-    pinRail(false);
-    pin.focus();
+  function toggleMenu() {
+    if (!rail.hidden) return dismissMenu(true);
+    rail.hidden = false;
+    more.setAttribute('aria-expanded', 'true');
+    positionMenu();
+    close.focus({preventScroll:true});
+  }
+  more.addEventListener('click', toggleMenu);
+  close.addEventListener('click', () => dismissMenu(true));
+  document.addEventListener('click', event => {
+    if (rail.hidden || more.contains(event.target)) return;
+    if (!rail.contains(event.target) || event.target.closest('[data-toggle="modal"]')) dismissMenu();
   });
+  document.addEventListener('focusin', event => {
+    if (!rail.hidden && !rail.contains(event.target) && !more.contains(event.target)) dismissMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !directory.open && !rail.hidden) {
+      event.preventDefault();
+      dismissMenu(true);
+    }
+  });
+  window.addEventListener('pageshow', () => dismissMenu());
+  window.addEventListener('resize', positionMenu, {passive:true});
+  window.addEventListener('scroll', positionMenu, {passive:true});
+  if ('ResizeObserver' in window) new ResizeObserver(positionMenu).observe(bar);
+
   const links=Array.from(rail.querySelectorAll('.navbar-nav a.nav-link'));
   const routes=[];
   for(const link of links){
@@ -156,6 +148,7 @@ document.querySelectorAll('.wj-reveal').forEach(toggle=>toggle.addEventListener(
   };
   function openFinder(){
     if(directory.open)return;
+    dismissMenu(true);
     input.value='';render();directory.showModal();input.focus();
   }
   document.getElementById('wjFind').onclick=openFinder;
@@ -287,42 +280,6 @@ if (location.hash==='#addVendorModal' && document.querySelector('#addVendorModal
   notice.addEventListener('focusout', () => requestAnimationFrame(resume));
   window.addEventListener('pagehide', () => { pause(); notice.remove(); }, { once: true });
   resume();
-})();
-
-// Keep the dock clear of the keyboard. Let Bootstrap own menu visibility.
-(() => {
-  const dock = document.getElementById('wjPhoneDock');
-  const menu = document.getElementById('sidenav-collapse-main');
-  if (!dock || !menu) return;
-  const phone = window.matchMedia('(max-width: 767.98px)');
-  const viewport = window.visualViewport;
-  function syncKeyboard() {
-    const editing = document.activeElement?.matches('textarea,input:not([type=checkbox],[type=radio],[type=button],[type=submit]),[contenteditable=true]');
-    const obscured = viewport && window.innerHeight - viewport.height > 130;
-    document.body.classList.toggle('wj-keyboard', phone.matches && !!editing && (!viewport || obscured || window.innerHeight < 540));
-  }
-  document.addEventListener('focusin', syncKeyboard);
-  document.addEventListener('focusout', () => requestAnimationFrame(syncKeyboard));
-  viewport?.addEventListener('resize', syncKeyboard);
-  window.addEventListener('resize', syncKeyboard);
-  window.addEventListener('pageshow', syncKeyboard);
-
-  const more = document.getElementById('wjPhoneMore');
-  const close = () => {
-    if (window.jQuery?.fn.collapse) window.jQuery(menu).collapse('hide');
-    else menu.querySelector('button[data-toggle=collapse]')?.click();
-  };
-  document.addEventListener('click', event => {
-    if (!phone.matches || !menu.classList.contains('show')) return;
-    if (event.target.closest('#wjPhoneMore, [data-target="#sidenav-collapse-main"]')) return;
-    if (!menu.contains(event.target) || event.target.closest('[data-toggle=modal]')) close();
-  });
-  document.addEventListener('keydown', event => {
-    if (phone.matches && event.key === 'Escape' && menu.classList.contains('show')) {
-      close();
-      more?.focus();
-    }
-  });
 })();
 
 // All examples remain readable if scripts are unavailable.
