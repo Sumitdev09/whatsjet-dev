@@ -68,6 +68,7 @@ function provisionPreview(string $folder, string $appUrl, callable $connection):
     }
 
     assertInstalled($app);
+    installCrmBridge($app);
     $value = $app->query('SELECT sealed_key FROM whatsjet.render_keys WHERE id=1')->fetchColumn();
     $raw = base64_decode((string) $value, true);
     $length = SODIUM_CRYPTO_SECRETBOX_NONCEBYTES;

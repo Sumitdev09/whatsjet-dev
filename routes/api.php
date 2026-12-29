@@ -30,6 +30,10 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
     return $request->user();
 });
 
+// Stateless inbound leads have a separate, write-only credential per workspace.
+Route::post('crm/v1/{workspace}/leads', [\App\Http\Controllers\CrmBridgeController::class, 'receive'])
+    ->whereUuid('workspace')->name('crm.leads.receive');
+
 // external apis
 // base url
 Route::any('/', function () {

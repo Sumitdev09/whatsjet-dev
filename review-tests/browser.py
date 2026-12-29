@@ -66,6 +66,80 @@ def check(path, login, widths):
     assert js("return document.querySelector('iframe').contentDocument.getElementById('wjDirectory').open")
     print('PASS',login,'navigation, dashboard layout and mobile search')
 
+def test_crm():
+    import subprocess, concurrent.futures
+    def sql(query):
+        return subprocess.check_output(['runuser','-u','postgres','--','/usr/lib/postgresql/17/bin/psql','-X','-At','-d','postgres','-c','SET search_path=whatsjet; '+query],text=True).strip().splitlines()[-1]
+    def frame(code):
+        return js("const f=document.querySelector('iframe'), d=f.contentDocument;const el=id=>d.getElementById(id);"+code)
+    frame("f.width=360; f.src='/vendor-console/crm-sync'")
+    until(lambda:frame("return !!el('crGenerate') && d.readyState=='complete'"),'CRM page')
+    assert frame("return d.documentElement.scrollWidth<=d.documentElement.clientWidth+1")
+    endpoint=frame("return el('crUrl').value")
+    assert endpoint.startswith('https://localhost/api/crm/v1/') and endpoint.endswith('/leads')
+    assert frame("return el('crPrompt').value.includes(el('crUrl').value)")
+    frame("f.contentWindow.confirm=()=>true; el('crGenerate').click()")
+    until(lambda:frame("return el('crSecret').value.length===71"),'CRM key generation')
+    token=frame("return el('crSecret').value")
+    assert token not in frame("return el('crPrompt').value")
+    assert sql("SELECT length(token_hash) FROM crm_bridges")=='64'
+    print('PASS CRM settings on mobile, per-workspace prompt, hashed key')
+    def send(obj,expected,status=None,key=None,uri=None):
+        headers={'Accept':'application/json','Content-Type':'application/json','Authorization':'Bearer '+(key or token)}
+        req=urllib.request.Request(uri or endpoint,data=json.dumps(obj).encode(),headers=headers)
+        try:
+            r=urllib.request.urlopen(req,timeout=16,context=ssl._create_unverified_context())
+        except urllib.error.HTTPError as e:
+            r=e
+        assert r.status==expected, ('CRM HTTP expected, actual',expected,r.status)
+        body=json.loads(r.read())
+        assert token not in str(body)
+        if status: assert body.get('status',body.get('error'))==status
+    send({'test':True},401,key='wj_crm_'+'b'*64)
+    send({'test':True},401,uri=endpoint.rsplit('/',2)[0]+'/00000000-0000-4000-8000-000000000000/leads')
+    send({'test':True},200,'connected')
+    a={'phone':'+12025550123','name':'Asha Rao','source':'meta','event_id':'meta:1'}
+    send(dict(a,phone='2025550123'),422,'invalid_phone')
+    send(dict(a,vendor_id=5),422)
+    send(dict(a,source='bogus'),422)
+    assert sql('SELECT count(*) FROM contacts')=='0'
+    print('PASS authentication, dry run and rejected invalid input')
+    send(a,201,'created')
+    send(a,200,'duplicate')
+    send(dict(a,phone='+12025550129'),409,'event_conflict')
+    send(dict(a,event_id='site:2',name='Replacement',source='website'),200,'matched')
+    assert sql("SELECT first_name,last_name,whatsapp_opt_out,disable_ai_bot,disable_reply_bot FROM contacts")=='Asha|Rao|1|1|1'
+    assert sql("SELECT string_agg(title,',' ORDER BY title) FROM contact_labels JOIN labels ON labels._id=labels__id")=='Meta Lead Ads,New Contact,Website Form'
+    assert sql("SELECT title FROM contact_groups JOIN group_contacts ON contact_groups._id=contact_groups__id")=='CRM Leads'
+    print('PASS CRM contact, grouping, duplicate, conflict, source labels and preference preservation')
+    def repeat(i):
+        send(dict(a,event_id='crm:'+str(i),source='crm'),200,'matched')
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+        list(pool.map(repeat,range(4,7)))
+    send({'phone':'+12025550126','event_id':'crm:7','source':'crm'},201,'created')
+    send({'phone':'+12025550126','event_id':'crm:8','source':'crm','name':'Aman Shah'},200,'matched')
+    assert sql("SELECT first_name FROM contacts WHERE wa_id='12025550126'")=='Aman'
+    assert sql("SELECT count(*) FROM contact_groups WHERE title='CRM Leads'")=='1'
+    assert sql('SELECT count(*) FROM group_contacts')=='2'
+    assert sql('SELECT count(*) FROM contact_labels')=='6'
+    assert sql("SELECT created_count,matched_count FROM crm_bridges")=='2|5'
+    assert sql('SELECT count(*) FROM crm_receipts')=='7'
+    print('PASS concurrent callbacks, counter accuracy, missing names and one group')
+    frame("el('crGenerate').click()")
+    until(lambda:frame("return !el('crGenerate').disabled") and frame("return el('crSecret').value")!=token,'rotation')
+    send({'test':True},401)
+    token=frame("return el('crSecret').value")
+    send({'test':True},200,'connected')
+    send(a,200,'duplicate')
+    frame("el('crRevoke').click()")
+    until(lambda:frame("return el('crState').dataset.on==='0'"),'revocation')
+    send({'test':True},401)
+    print('PASS rotation, receipts across rotation and revocation')
+    frame("f.width=1440;f.src='/vendor-console/contacts/list'")
+    until(lambda: frame("return !!d.querySelector('a[href$=\"/crm-sync\"]') && !!el('lwContactList')"),'contacts navigation')
+    until(lambda:frame("return el('lwContactList').textContent.includes('Meta Lead Ads') && el('lwContactList').textContent.includes('New Contact')"),'contact labels display')
+    print('PASS contacts navigation and labels in the rendered table')
+
 until(lambda: driver('/status')['ready'], 'driver start')
 def server():
     with urllib.request.urlopen('https://localhost/auth/login',context=ssl._create_unverified_context(),timeout=3) as response:
@@ -77,5 +151,15 @@ for login,path in [('admin','/central-console'),('workspace','/vendor-console')]
     session='/session/'+driver('/session',{'capabilities':{'alwaysMatch':caps}})['sessionId']
     try:
         check(path,login,[1440,1240,1120,1061,1024,960,921,768,680,430,390,360,320])
+        if login=='workspace':
+            try:
+                test_crm()
+            except Exception:
+                import re
+                lines=open('/tmp/qa-application.log',errors='replace').read().splitlines()
+                for line in lines[-240:]:
+                    if 'CRM lead transaction failed' in line: print(line[line.index('CRM lead transaction failed'):][:230])
+                    elif '.ERROR:' in line: print('PHP error',re.findall(r"[a-zA-Z0-9]+(?:Exception|Error)|[A-Za-z]+.php:\d+|SQLSTATE\[[A-Z0-9]+\]",line)[:6])
+                raise
     finally:
         urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:9515'+session,method='DELETE')).close()

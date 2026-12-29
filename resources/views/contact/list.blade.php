@@ -35,7 +35,10 @@ $groupDescription = $groupUid ? $currentGroup->description : '';
                     </button>
                 @endif
                 @if (!$groupUid)
-                    @if(hasVendorAccess('manage_contacts', 'export_contacts'))
+                    @if(getUserAuthInfo('role_id') === 2 && !session('loggedBySuperAdmin') && hasVendorAccess('manage_contacts', 'add_edit_contacts') && hasVendorAccess('manage_contacts', 'import_contacts'))
+                    <a class="lw-btn btn btn-dark" href="{{ route('vendor.crm.show') }}"><i class="fas fa-link" aria-hidden="true"></i> {{ __tr('CRM sync') }}</a>
+                @endif
+                @if(hasVendorAccess('manage_contacts', 'export_contacts'))
                         <button type="button" class="lw-btn btn btn-dark" data-toggle="modal" data-target="#lwExportDialog"> <i class="fa fa-download"></i> {{ __tr('Download Contacts') }}</button>
                     @endif
                     @if(hasVendorAccess('manage_contacts', 'import_contacts'))
@@ -590,7 +593,8 @@ $groupDescription = $groupUid ? $currentGroup->description : '';
                 <th data-name="country_name">{{ __tr('Country') }}</th>
                 <th data-orderable="true" data-name="email">{{ __tr('Email') }}</th>
                 <th data-orderable="true" data-name="whatsapp_opt_out">{{ __tr('Marketing') }}</th>
-                <th  data-name="groups">{{ __tr('Groups') }}</th>
+                <th data-name="groups">{{ __tr('Groups') }}</th>
+                <th data-name="contact_tags" data-template="#wjContactTags">{{ __tr('Labels') }}</th>
                 @if (isAiBotAvailable())
                 <th data-orderable="true" data-name="disable_ai_bot">{{ __tr('AI Bot') }}</th>
                 @endif
@@ -598,6 +602,13 @@ $groupDescription = $groupUid ? $currentGroup->description : '';
             </x-lw.datatable>
         </div>
         <!-- action template -->
+        <script type="text/template" id="wjContactTags">
+            <% if (Array.isArray(__tData.contact_tags) && __tData.contact_tags.length) { %>
+                <% __tData.contact_tags.forEach(function(tag) { %>
+                    <span class="badge badge-pill <%- tag === 'New Contact' ? 'badge-success' : 'badge-info' %>"><%- tag %></span>
+                <% }); %>
+            <% } else { %>–<% } %>
+        </script>
         <script type="text/template" id="lwSelectMultipleContactsCheckbox">
             <input @click="toggle('<%- __tData._uid %>')" type="checkbox" name="selected_contacts[]" class="lw-checkboxes custom-checkbox" value="<%- __tData._uid %>">
         </script>
