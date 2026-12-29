@@ -1081,7 +1081,8 @@ body.lw-authenticated-page #sidenav-main.wj-menu-panel:not([hidden]) {
 #sidenav-main .wj-panel-actions .dropdown-menu { max-width:calc(100vw - 42px); max-height:50dvh; overflow:auto; }
 @media (max-width:767.98px) {
   body.lw-authenticated-page { --wj-top:calc(60px + env(safe-area-inset-top,0px)); --wj-space:12px;
-    --wj-gap:max(14px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)); -webkit-text-size-adjust:100%; }
+    /* Match the Bootstrap row gutter even in a very narrow host column. */
+    --wj-gap:max(15px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)); -webkit-text-size-adjust:100%; }
   body #navbar-main #wjFind,body #navbar-main > .container-fluid > ul.navbar-nav { display:none !important; }
   #navbar-main > .container-fluid { padding-inline:max(4px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)) !important; }
   #navbar-main #wjPhoneDock { width:100%; flex:1; gap:0; }
@@ -1234,7 +1235,7 @@ body .wj-start a strong { line-height:1.4; }
   body .wj-board .wj-blank { flex-wrap:wrap; }
 }
 @media(max-width:359px) {
-  body.lw-authenticated-page { --wj-gap:11px; --wj-space:9px; }
+  body.lw-authenticated-page { --wj-space:9px; }
   body.lw-authenticated-page .main-content .wj-total,
   body.lw-authenticated-page .main-content .wj-vendor-stats .card-stats .card-body { padding:11px; }
   body .wj-board .wj-total > div .wj-chip { top:54px; inset-inline-end:9px; }
