@@ -1,6 +1,6 @@
 # WhatsJet for Oracle Cloud and Linux VPS
 
-This separate **oracle-vps** edition is based on WhatsJet 7.2.5 at [2c64ab4](https://github.com/Sumitdev09/whatsjet-dev/commit/2c64ab4bd0f4f841dba503252d14c3a8950e0b6f). It keeps the Laravel app, green theme, mobile layouts, inbox and branding controls. A new installation starts with a new administrator and no customer records.
+This separate **workspace-ui** edition is based on WhatsJet 7.2.5 at [2c64ab4](https://github.com/Sumitdev09/whatsjet-dev/commit/2c64ab4bd0f4f841dba503252d14c3a8950e0b6f). It keeps the Laravel app, green theme, mobile layouts, inbox and branding controls. A new installation starts with a new administrator and no customer records.
 
 ## Quick start
 
@@ -12,7 +12,7 @@ Use a fresh **Ubuntu 24.04 LTS** VM with a public IP. Choose ARM64 or x86-64. Fo
    ~~~bash
    sudo apt-get update
    sudo apt-get install -y git
-   git clone --single-branch --branch oracle-vps https://github.com/Sumitdev09/whatsjet-dev.git whatsjet-vps
+   git clone --single-branch --branch workspace-ui https://github.com/Sumitdev09/whatsjet-dev.git whatsjet-vps
    cd whatsjet-vps
    ~~~
 
@@ -43,6 +43,31 @@ Use a valid LivelyWorks license for the new deployment. Confirm domain and white
 ## Before inviting customers
 
 Your Render service and data stay separate. Old brand settings, uploads, users, contacts, custom text, provider credentials and messages are installation data. They are not copied. Set up email delivery, WhatsApp Business, Meta webhooks and any payments or real-time chat services you use. Use the new HTTPS hostname for provider callback URLs. Test each integration with test accounts before sending real messages or accepting payments.
+
+## Connect leads from a CRM
+
+1. Sign in as the **business workspace owner** and open **Contacts → CRM sync**. Use your own HTTPS domain. The public code repository contains no preconfigured keys.
+2. Select **Copy CRM prompt** and give the text to your CRM developer or coding tool. It already contains the correct workspace URL. A [generic copy](resources/crm-master-prompt.txt) is also available. Replace `WHATSJET_WEBHOOK_URL` in that copy with the URL from the settings page.
+3. Select **Generate key**. Paste it directly into your CRM's secure server-side integration settings. You can copy it until you leave the page. If you lose it, rotate it and update the CRM immediately. Revoking a key stops delivery and keeps existing contacts.
+4. Run the CRM connection test. A successful response says `connected` and creates no contact. Send one fictional lead to your isolated test workspace. Confirm one **CRM Leads** group, one **New Contact** label and the correct source label in Contacts. Send the same event again and verify that only one contact exists.
+5. Enable live delivery only on a persistent installation with an authorized CRM. Keep the CRM's Meta connection and access tokens on its own server. WhatsJet accepts normalized leads from that CRM. Do not register this URL as the raw Meta webhook.
+
+Each new event adds the corresponding **Meta Lead Ads**, **Website Form** or **CRM** label. Matching uses the phone number within that workspace. The bridge fills an empty name, preserves existing names, consent and blocks, and creates no outbound messages. New imports start opted out with bots disabled. No automatic marketing consent is inferred.
+
+The page shows contact capacity and last successful delivery. Refresh it after testing. The workspace plan must include API and Webhook Access. The default free plan allows two contacts. The CRM should retain failed events until the issue is resolved. Idempotency receipts use keyed digests and expire after 30 days, with cleanup on subsequent deliveries. The API shares a 60-request-per-minute limit per originating IP. See the prompt above for the JSON format, error codes and retry rules.
+
+### Updating an existing workspace-ui VPS
+
+For an existing installation tracking this branch, start in the original installation directory. Check `git branch --show-current` and review local changes first. Back up Supabase separately if using it. Then run the following commands, stopping on any error.
+
+~~~bash
+sudo python3 vps.py backup
+git pull --ff-only
+sudo python3 vps.py update
+sudo python3 vps.py status
+~~~
+
+On startup the PostgreSQL installer adds two private tables for keys, counters and deduplication. It leaves current contacts in place. Keep the same app key, volumes and environment. Do not run the fresh installer on a live database. For an older branch or ZIP installation, review and merge the workspace-ui changes into your deployment before rebuilding.
 
 ## Maintenance
 

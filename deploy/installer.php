@@ -185,6 +185,7 @@ function provision(string $folder, string $appUrl, callable $connection, bool $i
         }
     }
     assertInstalled($app);
+    installCrmBridge($app);
     if (!is_file($path) && !rename($pending, $path)) {
         throw new RuntimeException('Could not complete disk setup.');
     }
@@ -209,4 +210,17 @@ function writeRuntime(string $folder, string $appUrl, array $settings, bool $pre
         $content .= $name.'='.$value."\n";
     }
     saveFile($folder.'/runtime.env', $content);
+}
+
+function installCrmBridge(PDO $app): void
+{
+    if ((int) $app->query("SELECT count(*) FROM pg_tables WHERE schemaname='whatsjet'
+        AND tablename IN ('crm_bridges','crm_receipts') AND rowsecurity")->fetchColumn() === 2) {
+        return;
+    }
+    $sql = file_get_contents(__DIR__.'/crm-bridge.sql');
+    if (!$sql) {
+        throw new RuntimeException('The CRM database upgrade is missing.');
+    }
+    $app->exec($sql);
 }

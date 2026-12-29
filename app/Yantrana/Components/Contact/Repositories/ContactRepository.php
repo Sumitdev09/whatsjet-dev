@@ -69,6 +69,7 @@ class ContactRepository extends BaseRepository implements ContactRepositoryInter
 
         // get Model result for dataTables
         $query = $this->primaryModel::with([
+            'labels' => fn ($query) => $query->where('labels.vendors__id', getVendorId()),
             'groups' => function ($query) {
                 $query->distinct('_id');
             },

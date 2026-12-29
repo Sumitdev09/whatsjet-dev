@@ -182,6 +182,9 @@ class ContactEngine extends BaseEngine implements ContactEngineInterface
             'created_at' => function ($rowData) {
                 return formatDateTime($rowData['created_at']);
             },
+            'contact_tags' => function ($rowData) {
+                return array_values(array_unique(array_column($rowData['labels'] ?? [], 'title')));
+            },
             'groups' => function ($rowData) {
                 // Extract 'title' from each group using array_column
                 $titles = array_unique(array_column($rowData['groups'], 'title'));

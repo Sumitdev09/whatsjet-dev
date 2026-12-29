@@ -502,6 +502,11 @@ Route::middleware([
                 'vendorDashboardView',
             ])->name('vendor.console');
 
+            Route::get('/crm-sync', [\App\Http\Controllers\CrmBridgeController::class, 'show'])
+                ->name('vendor.crm.show');
+            Route::post('/crm-sync/key', [\App\Http\Controllers\CrmBridgeController::class, 'key'])
+                ->middleware('throttle:10,1')->name('vendor.crm.key');
+
             Route::post('/dashboard-stats-filter-data', [
                 DashboardController::class,
                 'dashboardStatsDataFilter',
