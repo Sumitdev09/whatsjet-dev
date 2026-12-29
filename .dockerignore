@@ -24,3 +24,5 @@ database/*.sqlite*
 **/*.pem
 **/*.key
 **/*.log
+
+!review-tests

@@ -34,3 +34,11 @@ RUN mkdir -p /etc/postgresql-common \
     && apache2ctl configtest
 EXPOSE 10000
 ENTRYPOINT ["bash", "/srv/whatsjet/deploy/review.sh"]
+
+FROM dependencies AS browser_checks
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends chromium-driver python3
+COPY review-tests/ /qa/
+RUN --network=none bash /qa/test.sh
+
+FROM dependencies AS review
+COPY --from=browser_checks /checks-passed /var/lib/whatsjet/browser-checked
