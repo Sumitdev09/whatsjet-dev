@@ -29,7 +29,10 @@ final class CrmBridgeController
         $endpoint = rtrim(config('app.url'), '/').route('crm.leads.receive', ['workspace' => getVendorUid()], false);
         $prompt = str_replace('WHATSJET_WEBHOOK_URL', $endpoint, file_get_contents(resource_path('crm-master-prompt.txt')));
         $sources = CrmLeadSync::SOURCES;
-        return response()->view('contact.crm-sync', compact('bridge', 'endpoint', 'prompt', 'sources'))
+        $allowed = vendorPlanDetails('api_access', 1, $id)['is_limit_available'];
+        $usage = DB::table('contacts')->where('vendors__id', $id)->count();
+        $limit = (int) vendorPlanDetails('contacts', $usage, $id)['plan_feature_limit'];
+        return response()->view('contact.crm-sync', compact('bridge', 'endpoint', 'prompt', 'sources', 'allowed', 'usage', 'limit'))
             ->header('Cache-Control', 'no-store, private');
     }
 
@@ -40,8 +43,11 @@ final class CrmBridgeController
         if (!in_array($action, ['create', 'rotate', 'revoke'], true)) {
             return $this->reply(['error' => 'invalid_action'], 422);
         }
+        if ($action !== 'revoke' && !vendorPlanDetails('api_access', 1, $id)['is_limit_available']) {
+            return $this->reply(['error' => 'api_access_disabled'], 403);
+        }
         return DB::transaction(function () use ($id, $action) {
-            DB::table('vendors')->where('_id', $id)->lockForUpdate()->firstOrFail();
+            abort_unless(DB::table('vendors')->where('_id', $id)->where('status', 1)->lockForUpdate()->first(), 403);
             $existing = DB::table('crm_bridges')->where('vendor_id', $id)->lockForUpdate()->first();
             if (($action === 'create') === !empty($existing->token_hash)) {
                 return $this->reply(['error' => 'refresh_settings'], 409);
@@ -70,6 +76,9 @@ final class CrmBridgeController
                 ->select('b.vendor_id', 'b.token_hash')->first();
             if (!$bridge || !hash_equals((string) $bridge->token_hash, $hash)) {
                 return $unauthorized;
+            }
+            if (!vendorPlanDetails('api_access', 1, $bridge->vendor_id)['is_limit_available']) {
+                return $this->reply(['error' => 'api_access_disabled'], 403);
             }
             if (!$request->isJson()) {
                 return $this->reply(['error' => 'json_required'], 415);

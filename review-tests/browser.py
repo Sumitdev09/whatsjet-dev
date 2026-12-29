@@ -117,6 +117,9 @@ def test_crm():
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(repeat,range(4,7)))
     send({'phone':'+12025550126','event_id':'crm:7','source':'crm'},201,'created')
+    send({'phone':'+12025550127','event_id':'crm:9','source':'website'},403,'contact_limit')
+    assert sql('SELECT count(*) FROM contacts')=='2'
+    print('PASS contact quota blocks a third number')
     send({'phone':'+12025550126','event_id':'crm:8','source':'crm','name':'Aman Shah'},200,'matched')
     assert sql("SELECT first_name FROM contacts WHERE wa_id='12025550126'")=='Aman'
     assert sql("SELECT count(*) FROM contact_groups WHERE title='CRM Leads'")=='1'
@@ -125,6 +128,22 @@ def test_crm():
     assert sql("SELECT created_count,matched_count FROM crm_bridges")=='2|5'
     assert sql('SELECT count(*) FROM crm_receipts')=='7'
     print('PASS concurrent callbacks, counter accuracy, missing names and one group')
+    # Simulate a pre-existing, manually created contact in the disposable test DB.
+    sql("""INSERT INTO contacts (_uid,status,created_at,first_name,wa_id,vendors__id,whatsapp_opt_out,wa_blocked_at)
+        SELECT gen_random_uuid(),1,now(),'Manual','12025550128',vendor_id,NULL,now() FROM crm_bridges RETURNING _id""")
+    send(dict(a,phone='+12025550128',event_id='manual:1'),200,'matched')
+    assert sql("""SELECT c.first_name,c.whatsapp_opt_out IS NULL,c.wa_blocked_at IS NOT NULL,l.title
+        FROM contacts c JOIN contact_labels cl ON c._id=cl.contacts__id JOIN labels l ON l._id=cl.labels__id
+        WHERE c.wa_id='12025550128'""")=='Manual|t|t|Meta Lead Ads'
+    assert sql("SELECT count(*) FROM contact_labels")=='7'
+    print('PASS manual record retains name, consent and block, gets only source tag')
+    sql("""INSERT INTO vendors (_uid,status,created_at,type,title,slug) VALUES
+        (gen_random_uuid(),1,now(),1,'Second Workspace','secondtest')""")
+    other=sql("SELECT _uid FROM vendors WHERE slug='secondtest'")
+    sql("""INSERT INTO crm_bridges (vendor_id,token_hash) SELECT _id,repeat('d',64) FROM vendors WHERE slug='secondtest'""")
+    send(a,401,uri=endpoint.rsplit('/',2)[0]+'/'+other+'/leads')
+    assert sql("SELECT count(*) FROM contacts JOIN vendors ON vendors._id=contacts.vendors__id WHERE vendors.slug='secondtest'")=='0'
+    print('PASS valid key rejected by other workspace')
     frame("el('crGenerate').click()")
     until(lambda:frame("return !el('crGenerate').disabled") and frame("return el('crSecret').value")!=token,'rotation')
     send({'test':True},401)

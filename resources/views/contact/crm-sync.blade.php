@@ -54,7 +54,10 @@
             </div>
             <div class="cr-rule">
                 <h3>2. Connection key</h3>
-                <p id="crHelp">{{ $enabled ? 'Only the CRM should have this key. Rotate it if you need a replacement.' : 'Generate a key and save it in your CRM’s secure integration settings.' }}</p>
+                @unless($allowed)
+                    <p><strong>Sync paused.</strong> Your plan needs API and Webhook Access to accept leads.</p>
+                @endunless
+                <p id="crHelp" @unless($allowed) hidden @endunless>{{ $enabled ? 'Only the CRM should have this key. Rotate it if you need a replacement.' : 'Generate a key and save it in your CRM’s secure integration settings.' }}</p>
                 <div id="crSecretBox" hidden>
                     <div class="cr-row cr-copy">
                         <input aria-label="New connection key" autocomplete="off" class="cr-field" type="password" id="crSecret" readonly>
@@ -63,7 +66,7 @@
                     <small>Available only on this screen. Keep it out of chats, prompts and screenshots.</small>
                 </div>
                 <div class="cr-row">
-                    <button type="button" class="btn btn-primary" id="crGenerate">{{ $enabled ? 'Rotate key' : 'Generate key' }}</button>
+                    <button type="button" class="btn btn-primary" id="crGenerate" @unless($allowed) hidden @endunless>{{ $enabled ? 'Rotate key' : 'Generate key' }}</button>
                     <button type="button" class="btn btn-danger" id="crRevoke" @if(!$enabled) hidden @endif>Revoke key</button>
                 </div>
             </div>
@@ -85,6 +88,13 @@
                 <p>Last received from <strong>{{ $sources[$bridge->last_source] }}</strong><br>{{ \Carbon\Carbon::parse($bridge->last_sync_at)->utc()->format('M j, Y · H:i') }} UTC</p>
             @else
                 <p>No leads received yet. A connection test doesn’t create a contact.</p>
+            @endif
+            @if($limit >= 0)
+                <p><strong>{{ number_format($usage) }} of {{ number_format($limit) }}</strong> contacts used across this workspace.
+                    @if($usage >= $limit)
+                        New numbers are paused until there is space. Existing contacts can still receive labels.
+                    @endif
+                </p>
             @endif
             <a href="{{ route('vendor.crm.show') }}" class="btn btn-secondary" id="crRefresh">Refresh activity</a>
             <div class="cr-rule">
