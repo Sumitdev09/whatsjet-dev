@@ -57,7 +57,9 @@ def check(path, login, widths):
         d.getElementById('wjMenuClose').click(); return result;
         """)
         print('FRAME',login,width,'bar,offset,overflow,tabs,cols,overlap,touch,closed',dims,'menu width,height,items',menu)
-        assert dims[1]==0 and dims[2]<=1 and dims[3]<=1 and dims[4]==(2 if width<=1010 else 4)
+        if dims[2] or dims[3]:
+            print('GUTTER',js("""const d=document.querySelector('iframe').contentDocument;return Array.from(d.body.querySelectorAll('*')).filter(el=>el.getBoundingClientRect().right>d.documentElement.clientWidth+.5).slice(0,6).map(el=>el.tagName+'.'+el.className.toString().slice(0,45))"""))
+        assert dims[1]==0 and dims[2]==0 and dims[3]==0 and dims[4]==(2 if width<=1010 else 4)
         assert dims[5:]==[False,True,True] and menu[0] and menu[1] and menu[2]>3
     js("""const d=document.querySelector('iframe').contentDocument;
     d.getElementById('wjPhoneMore').click(); d.getElementById('wjPhoneSearch').click();""")
@@ -74,6 +76,6 @@ for login,path in [('admin','/central-console'),('workspace','/vendor-console')]
         'binary':'/usr/bin/chromium','args':['--headless','--disable-dev-shm-usage','--disable-background-networking','--no-sandbox','--disable-gpu','--window-size=1660,1150']}}
     session='/session/'+driver('/session',{'capabilities':{'alwaysMatch':caps}})['sessionId']
     try:
-        check(path,login,[1440,1120,1024,960,768,430,390,360,320])
+        check(path,login,[1440,1240,1120,1061,1024,960,921,768,680,430,390,360,320])
     finally:
         urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:9515'+session,method='DELETE')).close()
