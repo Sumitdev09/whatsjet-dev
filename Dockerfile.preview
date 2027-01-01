@@ -30,6 +30,7 @@ RUN mkdir -p /etc/postgresql-common \
     && sed -i "s/'db'/'127.0.0.1'/g;s/host=db;/host=127.0.0.1;/g" deploy/installer.php \
     && sed -i -e 's/MaxRequestWorkers 6/MaxRequestWorkers 4/' -e 's/MaxSpareServers 4/MaxSpareServers 2/' /etc/apache2/sites-available/000-default.conf \
     && echo 'Header always set X-Robots-Tag "noindex, nofollow, noarchive"' >> /etc/apache2/conf-enabled/whatsjet.conf \
+    && bash -n deploy/review.sh && bash -n deploy/boot.sh && php -l deploy/review-probe.php \
     && php -l deploy/review-seed.php && php -l deploy/review-check.php && php -l bootstrap/app.php \
     && apache2ctl configtest
 EXPOSE 10000
